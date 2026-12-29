@@ -1,0 +1,206 @@
+import { useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { Show, SignInButton, UserButton } from "@clerk/react";
+import {
+  IconMenu2,
+  IconSearch,
+  IconShoppingBag,
+  IconX,
+} from "@tabler/icons-react";
+import { Badge } from "@/components/ui/badge";
+import { Button, buttonVariants } from "@/components/ui/button";
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import { Separator } from "@/components/ui/separator";
+
+const navLinks = [
+  { label: "New In", to: "/shop?filter=new-in" },
+  { label: "Shop", to: "/shop" },
+  { label: "Categories", to: "/#categories" },
+];
+
+const Navbar = () => {
+  const { pathname } = useLocation();
+  const [showAnnouncement, setShowAnnouncement] = useState(true);
+  const isHome = pathname === "/";
+  const bagCount = 0;
+
+  return (
+    <header className="sticky top-0 z-40 w-full">
+      {isHome && showAnnouncement && (
+        <div className="relative flex items-center justify-center bg-primary px-10 py-2 text-center text-xs font-medium tracking-wider text-primary-foreground uppercase">
+          <p className="leading-snug">
+            Complimentary express shipping over $200 · AW 26
+          </p>
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            onClick={() => setShowAnnouncement(false)}
+            aria-label="Dismiss announcement"
+            className="absolute right-2 text-primary-foreground/80 transition-colors duration-200 hover:bg-primary-foreground/15 hover:text-primary-foreground sm:right-4"
+          >
+            <IconX stroke={1.6} />
+          </Button>
+        </div>
+      )}
+
+      <div className="border-b border-border bg-background/85 backdrop-blur-md">
+        <div className="relative mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-10">
+          {/* Left: Desktop nav */}
+          <nav className="hidden items-center gap-6 md:flex">
+            {navLinks.map((item) => (
+              <Link
+                key={item.label}
+                to={item.to}
+                className="relative py-1 text-xs font-medium tracking-widest text-muted-foreground uppercase transition-colors duration-300 ease-out after:absolute after:right-0 after:bottom-0 after:left-0 after:h-px after:origin-left after:scale-x-0 after:bg-foreground after:transition-transform after:duration-300 after:ease-out hover:text-foreground hover:after:scale-x-100"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+
+          {/* Left: Mobile menu trigger */}
+          <Sheet>
+            <SheetTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  className="-ml-1 md:hidden"
+                  aria-label="Open menu"
+                />
+              }
+            >
+              <IconMenu2 stroke={1.4} />
+            </SheetTrigger>
+            <SheetContent side="left" className="w-full max-w-xs">
+              <SheetHeader className="pb-4">
+                <SheetTitle className="font-heading text-sm font-semibold tracking-widest uppercase">
+                  SPITTY
+                </SheetTitle>
+              </SheetHeader>
+              <Separator />
+              <div className="flex flex-col gap-1 p-4">
+                {navLinks.map((item) => (
+                  <SheetClose
+                    key={item.label}
+                    nativeButton={false}
+                    render={
+                      <Link
+                        to={item.to}
+                        className={buttonVariants({
+                          variant: "ghost",
+                          size: "lg",
+                          className:
+                            "justify-start text-xs font-medium tracking-widest text-foreground uppercase transition-colors duration-300 ease-out",
+                        })}
+                      />
+                    }
+                  >
+                    {item.label}
+                  </SheetClose>
+                ))}
+                <Separator className="my-4" />
+                <SheetClose
+                  nativeButton={false}
+                  render={
+                    <Link
+                      to="/#newsletter"
+                      className={buttonVariants({
+                        variant: "ghost",
+                        size: "lg",
+                        className:
+                          "justify-start text-xs font-medium tracking-widest text-muted-foreground uppercase transition-colors duration-300 ease-out hover:text-foreground",
+                      })}
+                    />
+                  }
+                >
+                  Private List
+                </SheetClose>
+                <div className="mt-4 flex flex-col gap-2">
+                  <Show when="signed-out">
+                    <SignInButton mode="modal">
+                      <Button
+                        variant="outline"
+                        size="lg"
+                        className="w-full text-xs tracking-widest uppercase"
+                      >
+                        Sign in
+                      </Button>
+                    </SignInButton>
+                  </Show>
+                  <Show when="signed-in">
+                    <div className="flex items-center gap-3 px-2 py-1">
+                      <UserButton showName />
+                    </div>
+                  </Show>
+                </div>
+              </div>
+            </SheetContent>
+          </Sheet>
+
+          {/* Center: Brand wordmark */}
+          <Link
+            to="/"
+            className="absolute left-1/2 -translate-x-1/2 font-heading text-sm font-semibold tracking-widest text-foreground uppercase transition-opacity duration-200 hover:opacity-75 sm:text-base"
+          >
+            SPITTY
+          </Link>
+
+          {/* Right: Actions */}
+          <div className="flex items-center gap-1 sm:gap-2">
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Search"
+              nativeButton={false}
+              render={<Link to="/shop" />}
+              className="hidden transition-colors duration-200 sm:inline-flex"
+            >
+              <IconSearch stroke={1.4} />
+            </Button>
+
+            <Show when="signed-out">
+              <SignInButton mode="modal">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="text-xs font-medium tracking-widest uppercase transition-colors duration-200"
+                >
+                  Sign in
+                </Button>
+              </SignInButton>
+            </Show>
+
+            <Show when="signed-in">
+              <div className="flex items-center gap-2">
+                <UserButton />
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={`Shopping bag with ${bagCount} items`}
+                  nativeButton={false}
+                  render={<Link to="/shop" />}
+                  className="relative transition-colors duration-200"
+                >
+                  <IconShoppingBag stroke={1.4} />
+                  <Badge className="pointer-events-none absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-xs leading-none tabular-nums">
+                    {bagCount}
+                  </Badge>
+                </Button>
+              </div>
+            </Show>
+          </div>
+        </div>
+      </div>
+    </header>
+  );
+};
+
+export default Navbar;
