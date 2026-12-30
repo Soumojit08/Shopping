@@ -9,6 +9,7 @@ import Wishlist from "./pages/Wishlist";
 import Checkout from "./pages/Checkout";
 import Orders from "./pages/Orders";
 import Profile from "./pages/Profile";
+import Policy from "./pages/Policy";
 
 const ScrollManager = () => {
   const { pathname, hash, search } = useLocation();
@@ -41,6 +42,8 @@ const App = () => {
         <Route path="/shop" element={<Shop />} />
         <Route path="/product/:id" element={<ProductDetails />} />
         <Route path="/cart" element={<Cart />} />
+        <Route path="/privacy" element={<Policy type="privacy" />} />
+        <Route path="/terms" element={<Policy type="terms" />} />
 
         {/* Protected routes */}
         <Route

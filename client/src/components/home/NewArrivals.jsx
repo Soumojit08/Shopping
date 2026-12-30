@@ -61,7 +61,7 @@ const NewArrivals = () => {
   return (
     <section
       id="new-in"
-      className="mx-auto max-w-7xl px-4 py-16 sm:px-10 sm:py-24 lg:px-12 lg:py-28"
+      className="mx-auto max-w-7xl scroll-mt-20 px-4 py-16 sm:px-10 sm:py-24 lg:px-12 lg:py-28"
     >
       <div className="mb-10 flex flex-col justify-between gap-4 sm:mb-12 sm:flex-row sm:items-end">
         <div>

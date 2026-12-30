@@ -38,7 +38,7 @@ const NewsletterBand = () => {
   return (
     <section
       id="newsletter"
-      className="border-t border-border bg-secondary/45"
+      className="scroll-mt-20 border-t border-border bg-secondary/45"
     >
       <div className="mx-auto flex max-w-2xl flex-col items-center px-4 py-16 text-center sm:px-10 sm:py-24">
         <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">

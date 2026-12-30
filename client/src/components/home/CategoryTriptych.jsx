@@ -99,7 +99,7 @@ const CategoryTriptych = () => {
   return (
     <section
       id="categories"
-      className="mx-auto max-w-7xl px-4 pb-16 sm:px-10 sm:pb-24 lg:px-12 lg:pb-28"
+      className="mx-auto max-w-7xl scroll-mt-20 px-4 pb-16 sm:px-10 sm:pb-24 lg:px-12 lg:pb-28"
     >
       <div className="mb-8 flex items-end justify-between sm:mb-10">
         <div>

@@ -11,7 +11,7 @@ const atelierStats = [
 
 const HousePhilosophy = () => {
   return (
-    <section id="house" className="border-t border-border bg-background">
+    <section id="house" className="scroll-mt-20 border-t border-border bg-background">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:gap-12 sm:px-10 sm:py-24 lg:grid-cols-12 lg:items-start lg:gap-16 lg:px-12 lg:py-32">
         <div className="lg:col-span-6">
           <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">

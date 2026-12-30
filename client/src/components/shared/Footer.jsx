@@ -84,13 +84,13 @@ const Footer = () => {
           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
             <span>INR ₹</span>
             <Link
-              to="/#newsletter"
+              to="/privacy"
               className="transition-colors duration-300 ease-out hover:text-foreground"
             >
               Privacy
             </Link>
             <Link
-              to="/#newsletter"
+              to="/terms"
               className="transition-colors duration-300 ease-out hover:text-foreground"
             >
               Terms

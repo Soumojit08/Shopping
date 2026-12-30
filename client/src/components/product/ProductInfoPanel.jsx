@@ -16,6 +16,14 @@ import {
 import ProductInfoAccordion from "@/components/product/ProductInfoAccordion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
 import { useCart } from "@/context/cart-context";
 import { useWishlist } from "@/context/wishlist-context";
@@ -155,9 +163,72 @@ const ProductInfoPanel = ({ product }) => {
           <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
             Select size
           </p>
-          <span className="text-xs text-muted-foreground underline underline-offset-4">
-            Size guide
-          </span>
+          <Dialog>
+            <DialogTrigger
+              render={
+                <button
+                  type="button"
+                  className="text-xs text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground"
+                />
+              }
+            >
+              Size guide
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-md">
+              <DialogHeader>
+                <DialogTitle className="font-heading text-lg">
+                  Size guide
+                </DialogTitle>
+                <DialogDescription>
+                  Standard garment body measurements in inches.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-border text-xs tracking-wider text-muted-foreground uppercase">
+                      <th className="py-2 pr-3 font-medium">Size</th>
+                      <th className="px-3 py-2 font-medium">Bust</th>
+                      <th className="px-3 py-2 font-medium">Waist</th>
+                      <th className="py-2 pl-3 font-medium">Hip</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border/70 tabular-nums">
+                    <tr>
+                      <td className="py-2.5 pr-3 font-medium">XS</td>
+                      <td className="px-3 py-2.5 text-muted-foreground">32</td>
+                      <td className="px-3 py-2.5 text-muted-foreground">26</td>
+                      <td className="py-2.5 pl-3 text-muted-foreground">35</td>
+                    </tr>
+                    <tr>
+                      <td className="py-2.5 pr-3 font-medium">S</td>
+                      <td className="px-3 py-2.5 text-muted-foreground">34</td>
+                      <td className="px-3 py-2.5 text-muted-foreground">28</td>
+                      <td className="py-2.5 pl-3 text-muted-foreground">37</td>
+                    </tr>
+                    <tr>
+                      <td className="py-2.5 pr-3 font-medium">M</td>
+                      <td className="px-3 py-2.5 text-muted-foreground">36</td>
+                      <td className="px-3 py-2.5 text-muted-foreground">30</td>
+                      <td className="py-2.5 pl-3 text-muted-foreground">39</td>
+                    </tr>
+                    <tr>
+                      <td className="py-2.5 pr-3 font-medium">L</td>
+                      <td className="px-3 py-2.5 text-muted-foreground">38</td>
+                      <td className="px-3 py-2.5 text-muted-foreground">32</td>
+                      <td className="py-2.5 pl-3 text-muted-foreground">41</td>
+                    </tr>
+                    <tr>
+                      <td className="py-2.5 pr-3 font-medium">XL</td>
+                      <td className="px-3 py-2.5 text-muted-foreground">40</td>
+                      <td className="px-3 py-2.5 text-muted-foreground">34</td>
+                      <td className="py-2.5 pl-3 text-muted-foreground">43</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </DialogContent>
+          </Dialog>
         </div>
         <div className="mt-3 flex flex-wrap gap-2">
           {SIZES.map((size) => (
