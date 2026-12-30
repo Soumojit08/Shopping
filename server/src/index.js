@@ -10,7 +10,7 @@ import { clerkMiddleware } from "@clerk/express";
 import apiRoutes from "./routes/api.routes.js";
 import controllers from "./controllers/indexController.js";
 import { connectRedis } from "./lib/redis.js";
-import logger from "./lib/logger.js";
+import logger, { logFilePath } from "./lib/logger.js";
 
 const app = express();
 
@@ -28,11 +28,33 @@ app.use(
   }),
 );
 app.use(compression());
+app.use((req, res, next) => {
+  const start = process.hrtime.bigint();
+  const originalEnd = res.end;
+  res.end = function (...args) {
+    if (!res.headersSent) {
+      const ms = Number(process.hrtime.bigint() - start) / 1e6;
+      res.setHeader("X-Response-Time", `${ms.toFixed(1)}ms`);
+    }
+    return originalEnd.apply(this, args);
+  };
+  next();
+});
 app.use(
   pinoHttp({
     logger,
     autoLogging: {
       ignore: (req) => req.url === "/api/health",
+    },
+    serializers: {
+      req: (req) => ({
+        method: req.method,
+        url: req.url,
+        remoteAddress: req.remoteAddress,
+      }),
+      res: (res) => ({
+        statusCode: res.statusCode,
+      }),
     },
     customLogLevel: (req, res, err) => {
       if (res.statusCode >= 500 || err) return "error";
@@ -120,4 +142,20 @@ connectRedis();
 
 app.listen(PORT, () => {
   logger.info({ port: PORT, origin: allowedOrigin }, "Server started");
+  console.log(`Server is running on port ${PORT} (logs -> ${logFilePath})`);
+
+  // Non-blocking cache warm-up so first storefront hits land in L1 memory (<10ms)
+  const base = `http://127.0.0.1:${PORT}/api`;
+  setTimeout(() => {
+    Promise.allSettled([
+      fetch(`${base}/get-products?page=1&limit=50`),
+      fetch(`${base}/product-filters`),
+      fetch(`${base}/featured-products`),
+      fetch(`${base}/curated-categories`),
+      fetch(`${base}/settings`),
+      fetch(`${base}/health`),
+    ]).then(() => {
+      logger.info("Storefront L1/L2 cache warm-up completed");
+    });
+  }, 500);
 });

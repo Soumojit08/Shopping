@@ -8,6 +8,14 @@ import {
   users,
   womenProducts,
 } from "../../db/schema.js";
+import {
+  buildCacheKey,
+  getCache,
+  invalidateCachePrefix,
+  setCache,
+} from "../../utils/cache.js";
+
+const REVIEWS_CACHE_TTL_SECONDS = 300;
 
 const reviewSchema = z.object({
   rating: z.coerce.number().int().min(1).max(5),
@@ -140,11 +148,18 @@ export const getProductReviews = async (req, res) => {
       });
     }
 
+    const cacheKey = buildCacheKey("reviews:product", { productId });
+    const cached = await getCache(cacheKey);
+    if (cached) {
+      res.set("X-Cache", "HIT");
+      return res.status(200).json(cached);
+    }
+
     const data = await loadProductReviewsPayload(productId);
-    return res.status(200).json({
-      success: true,
-      data,
-    });
+    const payload = { success: true, data };
+    await setCache(cacheKey, payload, REVIEWS_CACHE_TTL_SECONDS);
+    res.set("X-Cache", "MISS");
+    return res.status(200).json(payload);
   } catch (error) {
     console.error("Failed to fetch product reviews:", error.message);
     return res.status(500).json({
@@ -251,6 +266,7 @@ export const upsertProductReview = async (req, res) => {
       });
     }
 
+    await invalidateCachePrefix(`reviews:product:productid=${productId}`);
     const data = await loadProductReviewsPayload(productId);
     return res.status(updatedFlag ? 200 : 201).json({
       success: true,
@@ -300,6 +316,7 @@ export const deleteReview = async (req, res) => {
     }
 
     await db.delete(reviews).where(eq(reviews.id, reviewId));
+    await invalidateCachePrefix(`reviews:product:productid=${existing.productId}`);
 
     const data = await loadProductReviewsPayload(existing.productId);
     return res.status(200).json({

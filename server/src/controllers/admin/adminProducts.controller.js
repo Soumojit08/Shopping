@@ -26,7 +26,10 @@ const updateProductSchema = createProductSchema
   });
 
 const invalidateProductCaches = async () => {
-  await invalidateCachePrefix("products:");
+  await Promise.all([
+    invalidateCachePrefix("products:"),
+    invalidateCachePrefix("admin:analytics"),
+  ]);
 };
 
 export const getAdminProducts = async (req, res) => {

@@ -14,6 +14,7 @@ import {
   FLAT_SHIPPING_FEE,
   FREE_SHIPPING_THRESHOLD,
 } from "../../utils/cart.js";
+import { invalidateCachePrefix } from "../../utils/cache.js";
 
 const createOrderSchema = z.object({
   addressId: z.coerce.number().int().positive(),
@@ -149,6 +150,7 @@ export const createOrder = async (req, res) => {
       });
     }
 
+    await invalidateCachePrefix("admin:analytics");
     return res.status(201).json({
       success: true,
       message: "Order placed successfully",
@@ -302,6 +304,7 @@ export const cancelOrder = async (req, res) => {
       .from(orderItems)
       .where(eq(orderItems.orderId, updated.id));
 
+    await invalidateCachePrefix("admin:analytics");
     return res.status(200).json({
       success: true,
       message: "Order cancelled",

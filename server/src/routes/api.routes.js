@@ -1,6 +1,7 @@
 import express from "express";
 import { checkDbConnection } from "../db/index.js";
 import { isRedisReady } from "../lib/redis.js";
+import { getCache, setCache } from "../utils/cache.js";
 import {
   requireAdmin,
   requireClerkAuth,
@@ -10,18 +11,25 @@ import controllers from "../controllers/indexController.js";
 
 const router = express.Router();
 
-// test routes
+// test routes (cached 10s in L1 so health probes stay single-digit ms)
 router.get("/health", async (req, res) => {
   try {
+    const cached = await getCache("spitty:v1:system:health");
+    if (cached) {
+      res.set("X-Cache", "HIT");
+      return res.json(cached);
+    }
     await checkDbConnection();
-    res.json({
+    const payload = {
       status: "ok",
       database: "connected",
       redis: isRedisReady() ? "connected" : "disconnected",
-    });
+    };
+    await setCache("spitty:v1:system:health", payload, 10);
+    return res.json(payload);
   } catch (error) {
     console.error("Database health check failed:", error.message);
-    res.status(503).json({
+    return res.status(503).json({
       status: "error",
       database: "disconnected",
       redis: isRedisReady() ? "connected" : "disconnected",

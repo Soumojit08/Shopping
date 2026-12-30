@@ -11,6 +11,13 @@ import {
   womenProducts,
 } from "../../db/schema.js";
 
+import {
+  buildCacheKey,
+  getCache,
+  setCache,
+} from "../../utils/cache.js";
+
+const ANALYTICS_CACHE_TTL_SECONDS = 30;
 const ORDER_STATUSES = [
   "pending",
   "confirmed",
@@ -29,6 +36,12 @@ const RANGE_DAYS = {
 
 export const getAdminOverview = async (req, res) => {
   try {
+    const cacheKey = buildCacheKey("admin:analytics:overview");
+    const cached = await getCache(cacheKey);
+    if (cached) {
+      res.set("X-Cache", "HIT");
+      return res.status(200).json(cached);
+    }
     const [
       [productCountRow],
       [userCountRow],
@@ -51,7 +64,7 @@ export const getAdminOverview = async (req, res) => {
     const totalRevenue = Number(revenueRow?.total || 0);
     const totalOrders = Number(orderCountRow?.value || 0);
 
-    return res.status(200).json({
+    const payload = {
       success: true,
       data: {
         stats: {
@@ -63,7 +76,10 @@ export const getAdminOverview = async (req, res) => {
           avgOrderValue: totalOrders > 0 ? totalRevenue / totalOrders : 0,
         },
       },
-    });
+    };
+    await setCache(cacheKey, payload, ANALYTICS_CACHE_TTL_SECONDS);
+    res.set("X-Cache", "MISS");
+    return res.status(200).json(payload);
   } catch (error) {
     console.error("Failed to load admin overview:", error.message);
     return res.status(500).json({
@@ -78,6 +94,12 @@ export const getAdminAnalytics = async (req, res) => {
     const rangeKey = String(req.query.range || "7d").toLowerCase();
     const days = RANGE_DAYS[rangeKey] || 7;
     const validRange = RANGE_DAYS[rangeKey] ? rangeKey : "7d";
+    const cacheKey = buildCacheKey("admin:analytics", { range: validRange });
+    const cached = await getCache(cacheKey);
+    if (cached) {
+      res.set("X-Cache", "HIT");
+      return res.status(200).json(cached);
+    }
 
     const [
       [productCountRow],
@@ -271,7 +293,7 @@ export const getAdminAnalytics = async (req, res) => {
       },
     ];
 
-    return res.status(200).json({
+    const payload = {
       success: true,
       data: {
         range: validRange,
@@ -293,7 +315,10 @@ export const getAdminAnalytics = async (req, res) => {
         })),
         funnel,
       },
-    });
+    };
+    await setCache(cacheKey, payload, ANALYTICS_CACHE_TTL_SECONDS);
+    res.set("X-Cache", "MISS");
+    return res.status(200).json(payload);
   } catch (error) {
     console.error("Failed to load admin analytics:", error.message);
     return res.status(500).json({

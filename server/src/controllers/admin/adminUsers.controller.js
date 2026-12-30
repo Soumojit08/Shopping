@@ -2,6 +2,8 @@ import { and, count, desc, eq, ilike, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "../../db/index.js";
 import { orders, users } from "../../db/schema.js";
+import { invalidateCachePrefix } from "../../utils/cache.js";
+import { invalidateUserCache } from "../../utils/user.js";
 
 const VALID_ROLES = ["user", "admin"];
 
@@ -76,6 +78,11 @@ export const getAdminUsers = async (req, res) => {
 
     const total = Number(totalRows[0]?.value || 0);
 
+    await Promise.all([
+      invalidateUserCache(updated.clerkId),
+      invalidateCachePrefix("admin:analytics"),
+    ]);
+
     return res.status(200).json({
       success: true,
       data: rows.map((row) => ({
@@ -147,6 +154,11 @@ export const updateAdminUserRole = async (req, res) => {
         message: "User not found",
       });
     }
+
+    await Promise.all([
+      invalidateUserCache(updated.clerkId),
+      invalidateCachePrefix("admin:analytics"),
+    ]);
 
     return res.status(200).json({
       success: true,

@@ -2,14 +2,39 @@ import { eq } from "drizzle-orm";
 import { db } from "../db/index.js";
 import { users } from "../db/schema.js";
 
+import {
+  buildCacheKey,
+  getCache,
+  invalidateCachePrefix,
+  setCache,
+} from "./cache.js";
+
+const USER_CACHE_TTL_SECONDS = 60;
+
 export const getUserByClerkId = async (clerkId) => {
   if (!clerkId) return null;
+  const cacheKey = buildCacheKey("user:clerk", { id: clerkId });
+  const cached = await getCache(cacheKey);
+  if (cached) return cached;
+
   const [user] = await db
     .select()
     .from(users)
     .where(eq(users.clerkId, clerkId))
     .limit(1);
+
+  if (user) {
+    await setCache(cacheKey, user, USER_CACHE_TTL_SECONDS);
+  }
   return user || null;
+};
+
+export const invalidateUserCache = async (clerkId) => {
+  if (clerkId) {
+    await invalidateCachePrefix(`user:clerk:id=${String(clerkId).trim().toLowerCase()}`);
+    return;
+  }
+  await invalidateCachePrefix("user:clerk");
 };
 
 export const deleteUserByClerkId = async (clerkId) => {
@@ -18,6 +43,7 @@ export const deleteUserByClerkId = async (clerkId) => {
     .delete(users)
     .where(eq(users.clerkId, clerkId))
     .returning({ id: users.id, clerkId: users.clerkId });
+  await invalidateUserCache(clerkId);
   return deleted || null;
 };
 
@@ -64,6 +90,7 @@ export const syncClerkUser = async ({
       .where(eq(users.id, existing.id))
       .returning();
 
+    await invalidateUserCache(cleanClerkId);
     return { user: updated, created: false, updated: true };
   }
 
@@ -82,6 +109,7 @@ export const syncClerkUser = async ({
     .returning();
 
   if (created) {
+    await invalidateUserCache(cleanClerkId);
     return { user: created, created: true, updated: false };
   }
 
@@ -109,6 +137,7 @@ export const syncClerkUser = async ({
       })
       .where(eq(users.id, byEmail.id))
       .returning();
+    await invalidateUserCache(cleanClerkId);
     return { user: relinked, created: false, updated: true };
   }
 

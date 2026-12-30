@@ -10,6 +10,7 @@ import {
 import { z } from "zod";
 import { db } from "../../db/index.js";
 import { orderItems, orders, users } from "../../db/schema.js";
+import { invalidateCachePrefix } from "../../utils/cache.js";
 
 const ORDER_STATUSES = [
   "pending",
@@ -271,6 +272,7 @@ export const updateAdminOrderStatus = async (req, res) => {
       .where(eq(orders.id, updated.id))
       .limit(1);
 
+    await invalidateCachePrefix("admin:analytics");
     const [enriched] = await attachOrderItems([withCustomer]);
 
     return res.status(200).json({
