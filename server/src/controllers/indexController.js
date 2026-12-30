@@ -2,6 +2,7 @@ import getAllProducts from "./get/getAllProducts.controller.js";
 import getCuratedCategories from "./get/getCuratedCategories.controller.js";
 import getFeaturedProducts from "./get/getFeaturedProducts.controller.js";
 import getProductById from "./get/getProductById.controller.js";
+import searchProducts from "./get/searchProducts.controller.js";
 import getProductFilters from "./get/getProductFilters.controller.js";
 import {
   getBrands,
@@ -71,6 +72,7 @@ const controllers = {
   GetCuratedCategories: getCuratedCategories,
   GetFeaturedProducts: getFeaturedProducts,
   GetProductById: getProductById,
+  SearchProducts: searchProducts,
   GetProductFilters: getProductFilters,
   GetCategories: getCategories,
   GetBrands: getBrands,

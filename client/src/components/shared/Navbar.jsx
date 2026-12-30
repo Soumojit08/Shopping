@@ -29,6 +29,7 @@ import { useCart } from "@/context/cart-context";
 import { useTheme } from "@/context/theme-context";
 import { useUserProfile } from "@/context/user-context";
 import { useWishlist } from "@/context/wishlist-context";
+import NavbarSearch from "@/components/shared/NavbarSearch";
 import api from "@/lib/axios";
 
 const navLinks = [
@@ -45,6 +46,7 @@ const Navbar = () => {
   const { itemCount, loading: cartLoading } = useCart();
   const { itemCount: wishlistCount, loading: wishlistLoading } = useWishlist();
   const [showAnnouncement, setShowAnnouncement] = useState(true);
+  const [searchOpen, setSearchOpen] = useState(false);
   const [announcement, setAnnouncement] = useState({
     enabled: true,
     text: "Complimentary express shipping over ₹2,000 · AW 26",
@@ -282,14 +284,19 @@ const Navbar = () => {
             </Button>
 
             <Button
+              type="button"
               variant="ghost"
               size="icon-sm"
-              aria-label="Search"
-              nativeButton={false}
-              render={<Link to="/shop" />}
-              className="hidden transition-colors duration-200 sm:inline-flex"
+              aria-label={searchOpen ? "Close search" : "Search"}
+              aria-expanded={searchOpen}
+              onClick={() => setSearchOpen((prev) => !prev)}
+              className="transition-colors duration-200"
             >
-              <IconSearch stroke={1.4} />
+              {searchOpen ? (
+                <IconX stroke={1.4} />
+              ) : (
+                <IconSearch stroke={1.4} />
+              )}
             </Button>
 
             {!isLoaded ? (
@@ -390,6 +397,8 @@ const Navbar = () => {
           </div>
         </div>
       </div>
+
+      <NavbarSearch open={searchOpen} onClose={() => setSearchOpen(false)} />
     </header>
   );
 };

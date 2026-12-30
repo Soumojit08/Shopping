@@ -37,10 +37,11 @@ router.get("/health", async (req, res) => {
   }
 });
 
-// public products routes
+// public products routes (keep /search before /:id)
 router.get("/get-products", controllers.GetAllProducts);
 router.get("/featured-products", controllers.GetFeaturedProducts);
 router.get("/curated-categories", controllers.GetCuratedCategories);
+router.get("/products/search", controllers.SearchProducts);
 router.get("/products/:id", controllers.GetProductById);
 router.get("/products/:productId/reviews", controllers.GetProductReviews);
 
