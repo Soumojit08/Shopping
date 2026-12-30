@@ -7,6 +7,7 @@ import {
   cartItems,
   orderItems,
   orders,
+  reviews,
   womenProducts,
 } from "../../db/schema.js";
 import {
@@ -176,17 +177,32 @@ export const getOrders = async (req, res) => {
     }
 
     const orderIds = orderRows.map((row) => row.id);
-    const itemsRows = await db
-      .select()
-      .from(orderItems)
-      .where(inArray(orderItems.orderId, orderIds));
+    const [itemsRows, userReviewRows] = await Promise.all([
+      db
+        .select()
+        .from(orderItems)
+        .where(inArray(orderItems.orderId, orderIds)),
+      db
+        .select({ productId: reviews.productId })
+        .from(reviews)
+        .where(eq(reviews.userId, userId)),
+    ]);
+
+    const reviewedProductIds = new Set(
+      userReviewRows.map((row) => Number(row.productId)),
+    );
 
     const itemsByOrder = new Map();
     for (const item of itemsRows) {
       if (!itemsByOrder.has(item.orderId)) {
         itemsByOrder.set(item.orderId, []);
       }
-      itemsByOrder.get(item.orderId).push(item);
+      itemsByOrder.get(item.orderId).push({
+        ...item,
+        hasReviewed: item.productId
+          ? reviewedProductIds.has(Number(item.productId))
+          : false,
+      });
     }
 
     const data = orderRows.map((order) => ({

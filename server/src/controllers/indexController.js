@@ -58,6 +58,12 @@ import {
   getPublicSettings,
   updateAdminSettings,
 } from "./admin/adminSettings.controller.js";
+import {
+  deleteReview,
+  getProductReviewEligibility,
+  getProductReviews,
+  upsertProductReview,
+} from "./review/review.controller.js";
 import { handleClerkWebhook } from "./webhooks/clerkWebhook.controller.js";
 
 const controllers = {
@@ -105,6 +111,10 @@ const controllers = {
   GetAdminSettings: getAdminSettings,
   UpdateAdminSettings: updateAdminSettings,
   FlushAdminCache: flushAdminCache,
+  GetProductReviews: getProductReviews,
+  GetProductReviewEligibility: getProductReviewEligibility,
+  UpsertProductReview: upsertProductReview,
+  DeleteReview: deleteReview,
   HandleClerkWebhook: handleClerkWebhook,
 };
 

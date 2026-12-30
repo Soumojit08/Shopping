@@ -1,5 +1,10 @@
 import { Link } from "react-router-dom";
-import { IconArrowRight, IconLoader2, IconX } from "@tabler/icons-react";
+import {
+  IconArrowRight,
+  IconLoader2,
+  IconStar,
+  IconX,
+} from "@tabler/icons-react";
 import OrderTrackingTimeline from "@/components/orders/OrderTrackingTimeline";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { Badge } from "@/components/ui/badge";
@@ -42,6 +47,11 @@ const OrderCard = ({ order, cancelling, onCancel }) => {
           <Badge variant="outline" className="uppercase">
             {order.paymentMethod || "cod"}
           </Badge>
+          {order.paymentStatus && (
+            <Badge variant="secondary" className="capitalize">
+              {order.paymentStatus}
+            </Badge>
+          )}
           <span className="ml-1 font-heading text-lg font-medium tabular-nums text-foreground">
             {formatPrice(order.totalAmount)}
           </span>
@@ -99,9 +109,25 @@ const OrderCard = ({ order, cancelling, onCancel }) => {
                 </p>
               </div>
 
-              <span className="shrink-0 text-sm font-medium tabular-nums text-foreground">
-                {formatPrice(item.lineTotal)}
-              </span>
+              <div className="flex shrink-0 flex-col items-end gap-2">
+                <span className="text-sm font-medium tabular-nums text-foreground">
+                  {formatPrice(item.lineTotal)}
+                </span>
+                {order.status === "delivered" && item.productId && (
+                  <Button
+                    variant="outline"
+                    size="xs"
+                    nativeButton={false}
+                    render={
+                      <Link to={`/product/${item.productId}#reviews`} />
+                    }
+                    className="gap-1 text-xs font-medium tracking-wider uppercase shadow-none"
+                  >
+                    <IconStar stroke={1.5} className="size-3" />
+                    {item.hasReviewed ? "Edit review" : "Write review"}
+                  </Button>
+                )}
+              </div>
             </div>
           );
         })}

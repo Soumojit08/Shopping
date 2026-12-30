@@ -7,10 +7,12 @@ import Footer from "@/components/shared/Footer";
 import OrderCard from "@/components/orders/OrderCard";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useUserProfile } from "@/context/user-context";
 import api from "@/lib/axios";
 
 const Orders = () => {
-  const { getToken } = useAuth();
+  const { isLoaded, isSignedIn, getToken } = useAuth();
+  const { appUser } = useUserProfile();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -19,9 +21,13 @@ const Orders = () => {
   const [retryCount, setRetryCount] = useState(0);
 
   const loadOrders = useCallback(async () => {
+    if (!isLoaded || !isSignedIn) return;
     try {
       const token = await getToken();
-      if (!token) return;
+      if (!token) {
+        setError("Could not verify your sign-in session.");
+        return;
+      }
       const response = await api.get("/orders", {
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -33,7 +39,7 @@ const Orders = () => {
     } finally {
       setLoading(false);
     }
-  }, [getToken]);
+  }, [isLoaded, isSignedIn, getToken]);
 
   useEffect(() => {
     let active = true;
@@ -92,6 +98,14 @@ const Orders = () => {
                   </span>
                 )}
               </h1>
+              {appUser?.email && (
+                <p className="mt-1.5 text-xs text-muted-foreground">
+                  Showing orders for{" "}
+                  <span className="font-medium text-foreground">
+                    {appUser.email}
+                  </span>
+                </p>
+              )}
             </div>
 
             <Button
@@ -140,7 +154,8 @@ const Orders = () => {
                 No orders yet
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                Completed purchases and shipment tracking will appear here.
+                Completed purchases and shipment tracking will appear here
+                {appUser?.email ? ` for ${appUser.email}` : ""}.
               </p>
               <Button
                 size="lg"

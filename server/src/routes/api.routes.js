@@ -34,6 +34,7 @@ router.get("/get-products", controllers.GetAllProducts);
 router.get("/featured-products", controllers.GetFeaturedProducts);
 router.get("/curated-categories", controllers.GetCuratedCategories);
 router.get("/products/:id", controllers.GetProductById);
+router.get("/products/:productId/reviews", controllers.GetProductReviews);
 
 // public filter routes
 router.get("/product-filters", controllers.GetProductFilters);
@@ -78,6 +79,19 @@ router.get("/orders", resolveCartUser, controllers.GetOrders);
 router.get("/orders/:id", resolveCartUser, controllers.GetOrderById);
 router.post("/orders", resolveCartUser, controllers.CreateOrder);
 router.patch("/orders/:id/cancel", resolveCartUser, controllers.CancelOrder);
+
+// protected review routes (Clerk JWT required)
+router.get(
+  "/products/:productId/reviews/eligibility",
+  resolveCartUser,
+  controllers.GetProductReviewEligibility,
+);
+router.post(
+  "/products/:productId/reviews",
+  resolveCartUser,
+  controllers.UpsertProductReview,
+);
+router.delete("/reviews/:id", resolveCartUser, controllers.DeleteReview);
 
 // protected admin routes (Clerk JWT + admin role required)
 router.get(

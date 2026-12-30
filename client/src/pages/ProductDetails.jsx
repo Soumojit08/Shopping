@@ -5,6 +5,7 @@ import Navbar from "@/components/shared/Navbar";
 import Footer from "@/components/shared/Footer";
 import ProductGallery from "@/components/product/ProductGallery";
 import ProductInfoPanel from "@/components/product/ProductInfoPanel";
+import ProductReviews from "@/components/product/ProductReviews";
 import RelatedProducts from "@/components/product/RelatedProducts";
 import ProductDetailsSkeleton from "@/components/product/ProductDetailsSkeleton";
 import {
@@ -151,6 +152,8 @@ const ProductDetails = () => {
                 <ProductInfoPanel key={product.pId} product={product} />
               </div>
             </section>
+
+            <ProductReviews key={product.pId} productId={product.pId} />
 
             <RelatedProducts products={related} />
           </>
