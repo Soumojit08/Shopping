@@ -34,6 +34,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { Slider } from "@/components/ui/slider";
+import { Skeleton } from "@/components/ui/skeleton";
 import { formatPrice } from "@/lib/format";
 
 const quickFilterIcons = {
@@ -192,8 +193,44 @@ const isQuickFilterActive = (quickFilter, activeFilters, activeFilterCount) => {
   });
 };
 
+const SidebarSkeleton = () => (
+  <div className="space-y-4 p-3">
+    <div className="space-y-2">
+      <Skeleton className="h-3 w-20" />
+      <Skeleton className="h-8 w-full rounded-xl" />
+      <Skeleton className="h-8 w-full rounded-xl" />
+      <Skeleton className="h-8 w-full rounded-xl" />
+    </div>
+    <div className="space-y-3 rounded-2xl border border-sidebar-border p-4">
+      <Skeleton className="h-4 w-24" />
+      <Skeleton className="h-7 w-full rounded-xl" />
+      <Skeleton className="h-7 w-5/6 rounded-xl" />
+      <Skeleton className="h-7 w-4/5 rounded-xl" />
+      <Skeleton className="h-7 w-full rounded-xl" />
+    </div>
+    <div className="space-y-3 rounded-2xl border border-sidebar-border p-4">
+      <Skeleton className="h-4 w-20" />
+      <Skeleton className="h-3 w-full rounded-full" />
+      <div className="flex justify-between">
+        <Skeleton className="h-3 w-12" />
+        <Skeleton className="h-3 w-14" />
+      </div>
+      <Skeleton className="h-8 w-full rounded-3xl" />
+    </div>
+    <div className="space-y-3 rounded-2xl border border-sidebar-border p-4">
+      <Skeleton className="h-4 w-16" />
+      <div className="flex flex-wrap gap-1.5">
+        {Array.from({ length: 6 }).map((_, idx) => (
+          <Skeleton key={idx} className="h-6 w-16 rounded-3xl" />
+        ))}
+      </div>
+    </div>
+  </div>
+);
+
 const ShopSidebar = ({
   filters,
+  filtersLoading,
   activeFilters,
   activeFilterCount,
   onUpdateParams,
@@ -245,7 +282,11 @@ const ShopSidebar = ({
       <SidebarSeparator />
 
       <SidebarContent className="gap-2 p-2">
-        {/* API-driven quick edits */}
+        {filtersLoading ? (
+          <SidebarSkeleton />
+        ) : (
+          <>
+            {/* API-driven quick edits */}
         {filters.quickFilters.length > 0 && (
           <>
             <SidebarGroup>
@@ -421,6 +462,8 @@ const ShopSidebar = ({
             )}
           </Accordion>
         </div>
+          </>
+        )}
       </SidebarContent>
 
       <SidebarFooter className="border-t border-sidebar-border p-4">

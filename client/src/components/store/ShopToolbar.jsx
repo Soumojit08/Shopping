@@ -9,6 +9,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { SidebarTrigger } from "@/components/ui/sidebar";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const ShopToolbar = ({
   activeFilterCount,
@@ -40,10 +41,15 @@ const ShopToolbar = ({
             )}
           </div>
 
-          {!loading && !error && (
-            <span className="hidden text-xs tracking-wider text-muted-foreground tabular-nums sm:inline">
-              Showing {startIndex}–{endIndex} of {total.toLocaleString("en-IN")}
-            </span>
+          {loading ? (
+            <Skeleton className="hidden h-4 w-36 sm:block" />
+          ) : (
+            !error && (
+              <span className="hidden text-xs tracking-wider text-muted-foreground tabular-nums sm:inline">
+                Showing {startIndex}–{endIndex} of{" "}
+                {total.toLocaleString("en-IN")}
+              </span>
+            )
           )}
         </div>
 
@@ -69,7 +75,7 @@ const ShopToolbar = ({
             </Button>
           </div>
 
-          {sortOptions.length > 0 && (
+          {sortOptions.length > 0 ? (
             <Select
               value={sort}
               onValueChange={(nextSort) => {
@@ -89,6 +95,8 @@ const ShopToolbar = ({
                 ))}
               </SelectContent>
             </Select>
+          ) : (
+            <Skeleton className="h-8 w-44 rounded-3xl" />
           )}
         </div>
       </div>

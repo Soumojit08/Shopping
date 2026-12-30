@@ -1,4 +1,5 @@
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const ShopHeader = ({
   heading,
@@ -30,9 +31,13 @@ const ShopHeader = ({
 
         <div className="flex flex-wrap items-center gap-6 text-xs tracking-widest text-muted-foreground uppercase">
           <div>
-            <p className="font-heading text-2xl font-medium tracking-tight text-foreground tabular-nums">
-              {loading ? "—" : total.toLocaleString("en-IN")}
-            </p>
+            {loading ? (
+              <Skeleton className="h-8 w-20" />
+            ) : (
+              <p className="font-heading text-2xl font-medium tracking-tight text-foreground tabular-nums">
+                {total.toLocaleString("en-IN")}
+              </p>
+            )}
             <p className="mt-0.5">Pieces</p>
           </div>
           <div className="h-8 w-px bg-border" />
@@ -44,9 +49,13 @@ const ShopHeader = ({
           </div>
           <div className="h-8 w-px bg-border" />
           <div>
-            <p className="font-heading text-2xl font-medium tracking-tight text-foreground tabular-nums">
-              {loading ? "—" : `${page}/${Math.max(1, totalPages)}`}
-            </p>
+            {loading ? (
+              <Skeleton className="h-8 w-16" />
+            ) : (
+              <p className="font-heading text-2xl font-medium tracking-tight text-foreground tabular-nums">
+                {`${page}/${Math.max(1, totalPages)}`}
+              </p>
+            )}
             <p className="mt-0.5">Page</p>
           </div>
         </div>

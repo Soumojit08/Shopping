@@ -5,30 +5,10 @@ import Footer from "@/components/shared/Footer";
 import CartItemRow from "@/components/cart/CartItemRow";
 import CartSummary from "@/components/cart/CartSummary";
 import CartEmptyState from "@/components/cart/CartEmptyState";
+import CartSkeleton from "@/components/cart/CartSkeleton";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useCart } from "@/context/cart-context";
-
-const CartSkeleton = () => (
-  <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
-    <div className="space-y-6 lg:col-span-8">
-      {Array.from({ length: 2 }).map((_, idx) => (
-        <div key={idx} className="flex gap-5">
-          <Skeleton className="h-32 w-24 shrink-0 rounded-2xl" />
-          <div className="flex-1 space-y-3 py-1">
-            <Skeleton className="h-3 w-20" />
-            <Skeleton className="h-5 w-3/4" />
-            <Skeleton className="h-4 w-28" />
-          </div>
-        </div>
-      ))}
-    </div>
-    <div className="lg:col-span-4">
-      <Skeleton className="h-96 w-full rounded-3xl" />
-    </div>
-  </div>
-);
 
 const Cart = () => {
   const {

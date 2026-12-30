@@ -4,9 +4,11 @@ import { IconMinus, IconPlus, IconTrash } from "@tabler/icons-react";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { formatPrice, normalizeImageUrl } from "@/lib/format";
 
 const CartItemRow = ({ item, busy, onUpdateQuantity, onRemove }) => {
+  const [imageLoaded, setImageLoaded] = useState(false);
   const [imageError, setImageError] = useState(false);
 
   const imageUrl = normalizeImageUrl(item.img);
@@ -20,13 +22,24 @@ const CartItemRow = ({ item, busy, onUpdateQuantity, onRemove }) => {
           className="overflow-hidden rounded-2xl border border-border/70 bg-muted"
         >
           {imageUrl && !imageError ? (
-            <img
-              src={imageUrl}
-              alt={item.name}
-              loading="lazy"
-              onError={() => setImageError(true)}
-              className="h-full w-full object-cover object-top transition-transform duration-300 hover:scale-105"
-            />
+            <>
+              {!imageLoaded && (
+                <Skeleton className="absolute inset-0 h-full w-full rounded-none" />
+              )}
+              <img
+                src={imageUrl}
+                alt={item.name}
+                loading="lazy"
+                onLoad={() => setImageLoaded(true)}
+                onError={() => {
+                  setImageError(true);
+                  setImageLoaded(true);
+                }}
+                className={`h-full w-full object-cover object-top transition-all duration-300 hover:scale-105 ${
+                  imageLoaded ? "opacity-100" : "opacity-0"
+                }`}
+              />
+            </>
           ) : (
             <div className="flex h-full w-full items-center justify-center bg-secondary p-2 text-center">
               <span className="text-xs font-medium tracking-widest text-muted-foreground uppercase">

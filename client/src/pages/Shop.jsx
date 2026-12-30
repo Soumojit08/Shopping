@@ -58,15 +58,18 @@ const Shop = () => {
 
   const [denseGrid, setDenseGrid] = useState(true);
   const [retryCount, setRetryCount] = useState(0);
-  const [filters, setFilters] = useState({
-    categories: [],
-    brands: [],
-    colours: [],
-    priceRange: { min: 0, max: 10000 },
-    ratings: [],
-    sortOptions: [],
-    quickFilters: [],
-    totalProducts: 0,
+  const [filtersState, setFiltersState] = useState({
+    key: "",
+    data: {
+      categories: [],
+      brands: [],
+      colours: [],
+      priceRange: { min: 0, max: 10000 },
+      ratings: [],
+      sortOptions: [],
+      quickFilters: [],
+      totalProducts: 0,
+    },
   });
 
   const filterKey = [
@@ -96,6 +99,7 @@ const Shop = () => {
   // Fetch dynamic faceted filter options from the backend API
   useEffect(() => {
     let active = true;
+    const currentFilterKey = filterKey;
 
     const loadFilters = async () => {
       try {
@@ -110,9 +114,11 @@ const Shop = () => {
         });
         const response = await api.get("/product-filters", { params });
         if (!active || !response.data?.data) return;
-        setFilters(response.data.data);
+        setFiltersState({ key: currentFilterKey, data: response.data.data });
       } catch (err) {
         console.error("Failed to fetch product filters:", err);
+        if (!active) return;
+        setFiltersState((prev) => ({ ...prev, key: currentFilterKey }));
       }
     };
 
@@ -204,6 +210,8 @@ const Shop = () => {
   ]);
 
   const loading = state.key !== requestKey;
+  const filtersLoading = filtersState.key === "";
+  const filters = filtersState.data;
   const { products, pagination, error } = state;
 
   const activeFilters = {
@@ -303,6 +311,7 @@ const Shop = () => {
     <SidebarProvider defaultOpen={true}>
       <ShopSidebar
         filters={filters}
+        filtersLoading={filtersLoading}
         activeFilters={activeFilters}
         activeFilterCount={activeChips.length}
         onUpdateParams={updateParams}

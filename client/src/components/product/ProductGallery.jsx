@@ -4,9 +4,11 @@ import { IconArrowLeft, IconStarFilled } from "@tabler/icons-react";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { formatRating, normalizeImageUrl } from "@/lib/format";
 
 const ProductGallery = ({ product }) => {
+  const [imageLoaded, setImageLoaded] = useState(false);
   const [imageError, setImageError] = useState(false);
 
   const imageUrl = normalizeImageUrl(product?.img);
@@ -19,12 +21,23 @@ const ProductGallery = ({ product }) => {
         className="overflow-hidden rounded-3xl border border-border/70 bg-muted"
       >
         {imageUrl && !imageError ? (
-          <img
-            src={imageUrl}
-            alt={product?.name || "Savana garment"}
-            onError={() => setImageError(true)}
-            className="h-full w-full object-cover object-top"
-          />
+          <>
+            {!imageLoaded && (
+              <Skeleton className="absolute inset-0 h-full w-full rounded-none" />
+            )}
+            <img
+              src={imageUrl}
+              alt={product?.name || "Savana garment"}
+              onLoad={() => setImageLoaded(true)}
+              onError={() => {
+                setImageError(true);
+                setImageLoaded(true);
+              }}
+              className={`h-full w-full object-cover object-top transition-opacity duration-500 ${
+                imageLoaded ? "opacity-100" : "opacity-0"
+              }`}
+            />
+          </>
         ) : (
           <div className="flex h-full w-full items-center justify-center bg-secondary p-8 text-center">
             <span className="font-heading text-lg font-medium tracking-widest text-muted-foreground uppercase">

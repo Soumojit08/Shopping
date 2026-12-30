@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Show, SignInButton, UserButton } from "@clerk/react";
+import { Show, SignInButton, UserButton, useUser } from "@clerk/react";
 import {
   IconMenu2,
   IconSearch,
@@ -18,6 +18,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { Separator } from "@/components/ui/separator";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useCart } from "@/context/cart-context";
 
 const navLinks = [
@@ -28,7 +29,8 @@ const navLinks = [
 
 const Navbar = () => {
   const { pathname } = useLocation();
-  const { itemCount } = useCart();
+  const { isLoaded } = useUser();
+  const { itemCount, loading: cartLoading } = useCart();
   const [showAnnouncement, setShowAnnouncement] = useState(true);
   const isHome = pathname === "/";
 
@@ -167,36 +169,49 @@ const Navbar = () => {
               <IconSearch stroke={1.4} />
             </Button>
 
-            <Show when="signed-out">
-              <SignInButton mode="modal">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="text-xs font-medium tracking-widest uppercase transition-colors duration-200"
-                >
-                  Sign in
-                </Button>
-              </SignInButton>
-            </Show>
-
-            <Show when="signed-in">
+            {!isLoaded ? (
               <div className="flex items-center gap-2">
-                <UserButton />
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label={`Shopping bag with ${itemCount} items`}
-                  nativeButton={false}
-                  render={<Link to="/cart" />}
-                  className="relative transition-colors duration-200"
-                >
-                  <IconShoppingBag stroke={1.4} />
-                  <Badge className="pointer-events-none absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-xs leading-none tabular-nums">
-                    {itemCount}
-                  </Badge>
-                </Button>
+                <Skeleton className="size-7 rounded-full" />
+                <Skeleton className="size-8 rounded-full" />
               </div>
-            </Show>
+            ) : (
+              <>
+                <Show when="signed-out">
+                  <SignInButton mode="modal">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="text-xs font-medium tracking-widest uppercase transition-colors duration-200"
+                    >
+                      Sign in
+                    </Button>
+                  </SignInButton>
+                </Show>
+
+                <Show when="signed-in">
+                  <div className="flex items-center gap-2">
+                    <UserButton />
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={`Shopping bag with ${itemCount} items`}
+                      nativeButton={false}
+                      render={<Link to="/cart" />}
+                      className="relative transition-colors duration-200"
+                    >
+                      <IconShoppingBag stroke={1.4} />
+                      {cartLoading ? (
+                        <Skeleton className="pointer-events-none absolute -top-1 -right-1 size-4 rounded-full" />
+                      ) : (
+                        <Badge className="pointer-events-none absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-xs leading-none tabular-nums">
+                          {itemCount}
+                        </Badge>
+                      )}
+                    </Button>
+                  </div>
+                </Show>
+              </>
+            )}
           </div>
         </div>
       </div>
