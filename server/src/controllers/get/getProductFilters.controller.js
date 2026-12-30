@@ -1,6 +1,7 @@
 import { and, count, desc, isNotNull, ne, sql } from "drizzle-orm";
 import { db } from "../../db/index.js";
 import { womenProducts } from "../../db/schema.js";
+import { buildCacheKey, getCache, setCache } from "../../utils/cache.js";
 import {
   buildProductFilterConditions,
   NUMERIC_RATING_SQL,
@@ -8,6 +9,8 @@ import {
   RATING_THRESHOLDS,
   SORT_OPTIONS,
 } from "../../utils/productFilters.js";
+
+const FILTERS_CACHE_TTL_SECONDS = 600;
 
 const withNonEmpty = (baseWhere, column) => {
   const nonEmpty = and(isNotNull(column), ne(sql`TRIM(${column})`, ""));
@@ -17,6 +20,13 @@ const withNonEmpty = (baseWhere, column) => {
 const getProductFilters = async (req, res) => {
   try {
     const applied = parseAppliedFilters(req.query);
+    const cacheKey = buildCacheKey("products:filters", applied);
+
+    const cached = await getCache(cacheKey);
+    if (cached) {
+      res.set("X-Cache", "HIT");
+      return res.status(200).json(cached);
+    }
 
     const fullWhere = buildProductFilterConditions(applied);
     const categoryWhere = buildProductFilterConditions(applied, ["category"]);
@@ -135,7 +145,7 @@ const getProductFilters = async (req, res) => {
       },
     ];
 
-    return res.status(200).json({
+    const payload = {
       success: true,
       data: {
         categories: categoryRows,
@@ -151,7 +161,11 @@ const getProductFilters = async (req, res) => {
         totalProducts: Number(totalRows[0]?.total ?? 0),
         appliedFilters: applied,
       },
-    });
+    };
+
+    await setCache(cacheKey, payload, FILTERS_CACHE_TTL_SECONDS);
+    res.set("X-Cache", "MISS");
+    return res.status(200).json(payload);
   } catch (error) {
     console.error("Failed to fetch product filters:", error.message);
     return res.status(500).json({

@@ -3,6 +3,7 @@ import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import apiRoutes from "./routes/api.routes.js";
+import { connectRedis } from "./lib/redis.js";
 
 const app = express();
 
@@ -26,6 +27,8 @@ app.use("/api", apiRoutes);
 
 // Start the server
 const PORT = process.env.PORT || 8000;
+
+connectRedis();
 
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);

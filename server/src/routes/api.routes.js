@@ -1,5 +1,6 @@
 import express from "express";
 import { checkDbConnection } from "../db/index.js";
+import { isRedisReady } from "../lib/redis.js";
 import controllers from "../controllers/indexController.js";
 
 const router = express.Router();
@@ -8,10 +9,18 @@ const router = express.Router();
 router.get("/health", async (req, res) => {
   try {
     await checkDbConnection();
-    res.json({ status: "ok", database: "connected" });
+    res.json({
+      status: "ok",
+      database: "connected",
+      redis: isRedisReady() ? "connected" : "disconnected",
+    });
   } catch (error) {
     console.error("Database health check failed:", error.message);
-    res.status(503).json({ status: "error", database: "disconnected" });
+    res.status(503).json({
+      status: "error",
+      database: "disconnected",
+      redis: isRedisReady() ? "connected" : "disconnected",
+    });
   }
 });
 

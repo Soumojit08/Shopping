@@ -1,11 +1,14 @@
 import { count } from "drizzle-orm";
 import { db } from "../../db/index.js";
 import { womenProducts } from "../../db/schema.js";
+import { buildCacheKey, getCache, setCache } from "../../utils/cache.js";
 import {
   buildProductFilterConditions,
   parseAppliedFilters,
   resolveOrderBy,
 } from "../../utils/productFilters.js";
+
+const LIST_CACHE_TTL_SECONDS = 300;
 
 const getAllProducts = async (req, res) => {
   try {
@@ -17,6 +20,18 @@ const getAllProducts = async (req, res) => {
     const offset = (page - 1) * limit;
 
     const applied = parseAppliedFilters(req.query);
+    const cacheKey = buildCacheKey("products:list", {
+      page,
+      limit,
+      ...applied,
+    });
+
+    const cached = await getCache(cacheKey);
+    if (cached) {
+      res.set("X-Cache", "HIT");
+      return res.status(200).json(cached);
+    }
+
     const whereClause = buildProductFilterConditions(applied);
     const orderByClauses = resolveOrderBy(applied.sort);
 
@@ -33,7 +48,7 @@ const getAllProducts = async (req, res) => {
 
     const total = Number(totalResult[0]?.total ?? 0);
 
-    return res.status(200).json({
+    const payload = {
       success: true,
       data: items,
       pagination: {
@@ -43,7 +58,11 @@ const getAllProducts = async (req, res) => {
         totalPages: Math.ceil(total / limit),
       },
       appliedFilters: applied,
-    });
+    };
+
+    await setCache(cacheKey, payload, LIST_CACHE_TTL_SECONDS);
+    res.set("X-Cache", "MISS");
+    return res.status(200).json(payload);
   } catch (error) {
     console.error("Failed to fetch products:", error.message);
     return res.status(500).json({

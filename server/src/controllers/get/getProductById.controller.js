@@ -1,6 +1,9 @@
 import { and, asc, eq, ne, or } from "drizzle-orm";
 import { db } from "../../db/index.js";
 import { womenProducts } from "../../db/schema.js";
+import { buildCacheKey, getCache, setCache } from "../../utils/cache.js";
+
+const DETAIL_CACHE_TTL_SECONDS = 600;
 
 const getProductById = async (req, res) => {
   try {
@@ -10,6 +13,13 @@ const getProductById = async (req, res) => {
         success: false,
         message: "Invalid product ID",
       });
+    }
+
+    const cacheKey = buildCacheKey("products:detail", { id: productId });
+    const cached = await getCache(cacheKey);
+    if (cached) {
+      res.set("X-Cache", "HIT");
+      return res.status(200).json(cached);
     }
 
     const result = await db
@@ -46,11 +56,15 @@ const getProductById = async (req, res) => {
             .limit(4)
         : [];
 
-    return res.status(200).json({
+    const payload = {
       success: true,
       data: product,
       related,
-    });
+    };
+
+    await setCache(cacheKey, payload, DETAIL_CACHE_TTL_SECONDS);
+    res.set("X-Cache", "MISS");
+    return res.status(200).json(payload);
   } catch (error) {
     console.error("Failed to fetch product:", error.message);
     return res.status(500).json({
