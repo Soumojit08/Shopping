@@ -1,5 +1,11 @@
 import { useState } from "react";
-import { IconHeart, IconPlus, IconStarFilled } from "@tabler/icons-react";
+import { Link } from "react-router-dom";
+import {
+  IconArrowUpRight,
+  IconHeart,
+  IconPlus,
+  IconStarFilled,
+} from "@tabler/icons-react";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -38,6 +44,7 @@ const ProductCard = ({ product }) => {
   const rating = formatRating(product?.avgRating);
   const reviewCount = formatCount(product?.ratingCount);
   const priceLabel = formatPrice(product?.price);
+  const detailPath = `/product/${product?.pId}`;
 
   return (
     <article className="group flex flex-col">
@@ -45,21 +52,23 @@ const ProductCard = ({ product }) => {
         ratio={3 / 4}
         className="overflow-hidden rounded-2xl border border-border/70 bg-muted"
       >
-        {imageUrl && !imageError ? (
-          <img
-            src={imageUrl}
-            alt={product?.name || "Savana garment"}
-            loading="lazy"
-            onError={() => setImageError(true)}
-            className="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-105"
-          />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center bg-secondary p-4 text-center">
-            <span className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
-              {product?.brand || "SPITITY"}
-            </span>
-          </div>
-        )}
+        <Link to={detailPath} className="block h-full w-full">
+          {imageUrl && !imageError ? (
+            <img
+              src={imageUrl}
+              alt={product?.name || "Savana garment"}
+              loading="lazy"
+              onError={() => setImageError(true)}
+              className="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-105"
+            />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center bg-secondary p-4 text-center">
+              <span className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
+                {product?.brand || "SAVANA"}
+              </span>
+            </div>
+          )}
+        </Link>
 
         {/* Top overlay: Rating & Wishlist */}
         <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between p-2.5 sm:p-3">
@@ -117,9 +126,12 @@ const ProductCard = ({ product }) => {
           )}
         </div>
 
-        <h2 className="line-clamp-2 text-sm leading-snug text-foreground">
+        <Link
+          to={detailPath}
+          className="line-clamp-2 text-sm leading-snug text-foreground transition-colors duration-200 hover:text-muted-foreground"
+        >
           {product?.name}
-        </h2>
+        </Link>
 
         <div className="mt-auto flex items-center justify-between gap-2 pt-1 text-xs text-muted-foreground">
           <span className="truncate">{product?.colour || "Multi"}</span>
@@ -127,6 +139,17 @@ const ProductCard = ({ product }) => {
             <span className="shrink-0 tabular-nums">{reviewCount} ratings</span>
           )}
         </div>
+
+        <Button
+          variant="outline"
+          size="sm"
+          nativeButton={false}
+          render={<Link to={detailPath} />}
+          className="mt-2.5 w-full text-xs font-medium tracking-widest uppercase transition-colors duration-300 hover:bg-primary hover:text-primary-foreground"
+        >
+          View details
+          <IconArrowUpRight stroke={1.5} data-icon="inline-end" />
+        </Button>
       </div>
     </article>
   );

@@ -17,5 +17,6 @@ router.get("/health", async (req, res) => {
 
 router.get("/get-products", controllers.GetAllProducts);
 router.get("/product-filters", controllers.GetProductFilters);
+router.get("/products/:id", controllers.GetProductById);
 
 export default router;
