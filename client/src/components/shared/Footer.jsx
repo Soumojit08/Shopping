@@ -6,27 +6,27 @@ const footerGroups = [
     title: "Shop",
     links: [
       { label: "All Pieces", to: "/shop" },
-      { label: "New Arrivals", to: "/shop?filter=new-in" },
-      { label: "Outerwear", to: "/shop?category=outerwear" },
-      { label: "Knitwear", to: "/shop?category=knitwear" },
-      { label: "Tailoring", to: "/shop?category=tailoring" },
+      { label: "Most Popular", to: "/shop?sort=popular" },
+      { label: "Jackets", to: "/shop?category=Jacket" },
+      { label: "Tops", to: "/shop?category=Top" },
+      { label: "Jeans", to: "/shop?category=Jeans" },
+    ],
+  },
+  {
+    title: "Account",
+    links: [
+      { label: "Profile", to: "/profile" },
+      { label: "Orders & Tracking", to: "/orders" },
+      { label: "Wishlist", to: "/wishlist" },
+      { label: "Shopping Bag", to: "/cart" },
     ],
   },
   {
     title: "The House",
     links: [
       { label: "About Savana", to: "/#house" },
-      { label: "Materials", to: "/#house" },
       { label: "Private List", to: "/#newsletter" },
-    ],
-  },
-  {
-    title: "Client Care",
-    links: [
-      { label: "Shipping & Returns", to: "/#house" },
-      { label: "Size Guide", to: "/shop" },
-      { label: "Garment Care", to: "/#house" },
-      { label: "Contact", to: "/#newsletter" },
+      { label: "Top Rated", to: "/shop?minRating=4.5" },
     ],
   },
 ];
@@ -82,7 +82,7 @@ const Footer = () => {
         <div className="flex flex-col items-center justify-between gap-4 text-center text-xs tracking-wider text-muted-foreground uppercase sm:flex-row sm:text-left">
           <span>&copy; {new Date().getFullYear()} SAVANA. All rights reserved.</span>
           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
-            <span>USD $</span>
+            <span>INR ₹</span>
             <Link
               to="/#newsletter"
               className="transition-colors duration-300 ease-out hover:text-foreground"

@@ -1,6 +1,9 @@
 import { Link } from "react-router-dom";
+import { IconArrowRight, IconLoader2, IconX } from "@tabler/icons-react";
+import OrderTrackingTimeline from "@/components/orders/OrderTrackingTimeline";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { formatPrice, normalizeImageUrl } from "@/lib/format";
 
@@ -13,8 +16,9 @@ const formatDate = (value) => {
   });
 };
 
-const OrderCard = ({ order }) => {
+const OrderCard = ({ order, cancelling, onCancel }) => {
   const address = order.shippingAddressSnapshot || {};
+  const canCancel = ["pending", "confirmed"].includes(order.status);
 
   return (
     <article className="rounded-3xl border border-border bg-secondary/25 p-5 sm:p-6">
@@ -29,7 +33,10 @@ const OrderCard = ({ order }) => {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="default" className="capitalize">
+          <Badge
+            variant={order.status === "cancelled" ? "outline" : "default"}
+            className="capitalize"
+          >
             {order.status}
           </Badge>
           <Badge variant="outline" className="uppercase">
@@ -41,12 +48,22 @@ const OrderCard = ({ order }) => {
         </div>
       </div>
 
+      {/* Live status tracking stepper */}
+      <div className="mt-5">
+        <OrderTrackingTimeline
+          status={order.status}
+          createdAt={order.createdAt}
+        />
+      </div>
+
       <Separator className="my-5" />
 
       <div className="space-y-4">
         {(order.items || []).map((item) => {
           const imageUrl = normalizeImageUrl(item.productImg);
-          const detailPath = item.productId ? `/product/${item.productId}` : "/shop";
+          const detailPath = item.productId
+            ? `/product/${item.productId}`
+            : "/shop";
           return (
             <div key={item.id} className="flex items-center gap-4">
               <Link to={detailPath} className="w-16 shrink-0">
@@ -90,16 +107,86 @@ const OrderCard = ({ order }) => {
         })}
       </div>
 
-      {address.city && (
-        <div className="mt-5 rounded-2xl border border-border/70 bg-background/60 px-4 py-3 text-xs text-muted-foreground">
-          <span className="font-medium text-foreground">
-            {address.recipientName}
-          </span>{" "}
-          — {address.line1}
-          {address.line2 ? `, ${address.line2}` : ""}, {address.city},{" "}
-          {address.state} {address.postalCode}
-        </div>
-      )}
+      <Separator className="my-5" />
+
+      {/* Totals & Address */}
+      <div className="grid gap-4 sm:grid-cols-2 sm:items-end">
+        {address.city ? (
+          <div className="rounded-2xl border border-border/70 bg-background/60 px-4 py-3 text-xs text-muted-foreground">
+            <p className="mb-1 text-xs font-medium tracking-widest uppercase">
+              Shipping to
+            </p>
+            <p className="font-medium text-foreground">
+              {address.recipientName}
+            </p>
+            <p>
+              {address.line1}
+              {address.line2 ? `, ${address.line2}` : ""}, {address.city},{" "}
+              {address.state} {address.postalCode}
+            </p>
+          </div>
+        ) : (
+          <span />
+        )}
+
+        <dl className="space-y-1.5 text-xs sm:text-right">
+          <div className="flex justify-between sm:justify-end sm:gap-6">
+            <dt className="text-muted-foreground">Subtotal</dt>
+            <dd className="font-medium tabular-nums text-foreground">
+              {formatPrice(order.subtotal)}
+            </dd>
+          </div>
+          <div className="flex justify-between sm:justify-end sm:gap-6">
+            <dt className="text-muted-foreground">Shipping</dt>
+            <dd className="font-medium tabular-nums text-foreground">
+              {Number(order.shippingFee) === 0
+                ? "Free"
+                : formatPrice(order.shippingFee)}
+            </dd>
+          </div>
+          <div className="flex justify-between border-t border-border/70 pt-1.5 text-sm sm:justify-end sm:gap-6">
+            <dt className="font-medium text-foreground">Total</dt>
+            <dd className="font-heading font-semibold tabular-nums text-foreground">
+              {formatPrice(order.totalAmount)}
+            </dd>
+          </div>
+        </dl>
+      </div>
+
+      {/* Actions */}
+      <div className="mt-5 flex flex-wrap items-center justify-end gap-2">
+        {canCancel && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={cancelling}
+            onClick={() => onCancel(order.id)}
+            className="text-xs font-medium tracking-widest uppercase hover:text-destructive"
+          >
+            {cancelling ? (
+              <IconLoader2
+                stroke={1.6}
+                data-icon="inline-start"
+                className="animate-spin"
+              />
+            ) : (
+              <IconX stroke={1.6} data-icon="inline-start" />
+            )}
+            Cancel order
+          </Button>
+        )}
+
+        <Button
+          size="sm"
+          nativeButton={false}
+          render={<Link to="/shop" />}
+          className="text-xs font-medium tracking-widest uppercase"
+        >
+          Shop more
+          <IconArrowRight stroke={1.5} data-icon="inline-end" />
+        </Button>
+      </div>
     </article>
   );
 };

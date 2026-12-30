@@ -4,8 +4,10 @@ import { Show, SignInButton, UserButton, useUser } from "@clerk/react";
 import {
   IconHeart,
   IconMenu2,
+  IconPackage,
   IconSearch,
   IconShoppingBag,
+  IconUser,
   IconX,
 } from "@tabler/icons-react";
 import { Badge } from "@/components/ui/badge";
@@ -24,7 +26,7 @@ import { useCart } from "@/context/cart-context";
 import { useWishlist } from "@/context/wishlist-context";
 
 const navLinks = [
-  { label: "New In", to: "/shop?filter=new-in" },
+  { label: "Popular", to: "/shop?sort=popular" },
   { label: "Shop", to: "/shop" },
   { label: "Categories", to: "/#categories" },
 ];
@@ -243,7 +245,25 @@ const Navbar = () => {
 
                 <Show when="signed-in">
                   <div className="flex items-center gap-1.5 sm:gap-2">
-                    <UserButton />
+                    <UserButton>
+                      <UserButton.MenuItems>
+                        <UserButton.Link
+                          label="Profile"
+                          labelIcon={<IconUser stroke={1.5} className="size-4" />}
+                          href="/profile"
+                        />
+                        <UserButton.Link
+                          label="Orders"
+                          labelIcon={<IconPackage stroke={1.5} className="size-4" />}
+                          href="/orders"
+                        />
+                        <UserButton.Link
+                          label="Wishlist"
+                          labelIcon={<IconHeart stroke={1.5} className="size-4" />}
+                          href="/wishlist"
+                        />
+                      </UserButton.MenuItems>
+                    </UserButton>
                     <Button
                       variant="ghost"
                       size="icon-sm"

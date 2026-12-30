@@ -27,10 +27,12 @@ import {
   updateAddress,
 } from "./address/address.controller.js";
 import {
+  cancelOrder,
   createOrder,
   getOrderById,
   getOrders,
 } from "./order/order.controller.js";
+import { subscribeNewsletter } from "./subscriber/subscriber.controller.js";
 import { getCurrentUser, syncUser } from "./user/user.controller.js";
 import { handleClerkWebhook } from "./webhooks/clerkWebhook.controller.js";
 
@@ -58,6 +60,8 @@ const controllers = {
   CreateOrder: createOrder,
   GetOrders: getOrders,
   GetOrderById: getOrderById,
+  CancelOrder: cancelOrder,
+  SubscribeNewsletter: subscribeNewsletter,
   SyncUser: syncUser,
   GetCurrentUser: getCurrentUser,
   HandleClerkWebhook: handleClerkWebhook,

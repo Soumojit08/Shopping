@@ -58,22 +58,22 @@ const Hero = () => {
 
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border pt-6 text-xs font-medium tracking-widest text-muted-foreground uppercase">
             <Link
-              to="/shop?category=outerwear"
+              to="/shop?category=Jacket"
               className="transition-colors duration-300 ease-out hover:text-foreground"
             >
-              01 / Outerwear
+              01 / Jackets
             </Link>
             <Link
-              to="/shop?category=knitwear"
+              to="/shop?category=Top"
               className="transition-colors duration-300 ease-out hover:text-foreground"
             >
-              02 / Knitwear
+              02 / Tops
             </Link>
             <Link
-              to="/shop?category=tailoring"
+              to="/shop?category=Jeans"
               className="transition-colors duration-300 ease-out hover:text-foreground"
             >
-              03 / Tailoring
+              03 / Jeans
             </Link>
           </div>
         </div>
@@ -121,12 +121,12 @@ const Hero = () => {
             </div>
 
             <Link
-              to="/shop?filter=new-in"
+              to="/shop?sort=popular"
               className="group inline-flex items-center gap-2 rounded-3xl border border-border bg-background/90 px-4 py-2 text-xs font-medium tracking-wider text-foreground backdrop-blur-sm transition-colors duration-300 hover:bg-background"
             >
-              <span className="tabular-nums">$420</span>
+              <span className="tabular-nums">From ₹169</span>
               <span className="text-border">|</span>
-              <span className="uppercase">Shop piece</span>
+              <span className="uppercase">Explore edit</span>
               <IconArrowRight
                 stroke={1.5}
                 className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5"

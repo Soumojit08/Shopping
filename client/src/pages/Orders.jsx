@@ -14,6 +14,8 @@ const Orders = () => {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [cancellingId, setCancellingId] = useState(null);
+  const [actionError, setActionError] = useState("");
   const [retryCount, setRetryCount] = useState(0);
 
   const loadOrders = useCallback(async () => {
@@ -45,6 +47,32 @@ const Orders = () => {
     };
   }, [loadOrders, retryCount]);
 
+  const handleCancelOrder = async (orderId) => {
+    setActionError("");
+    setCancellingId(orderId);
+    try {
+      const token = await getToken();
+      if (!token) return;
+      const response = await api.patch(
+        `/orders/${orderId}/cancel`,
+        {},
+        { headers: { Authorization: `Bearer ${token}` } },
+      );
+      const updated = response.data?.data;
+      if (updated) {
+        setOrders((prev) =>
+          prev.map((order) => (order.id === updated.id ? updated : order)),
+        );
+      }
+    } catch (err) {
+      setActionError(
+        err.response?.data?.message || "Could not cancel this order.",
+      );
+    } finally {
+      setCancellingId(null);
+    }
+  };
+
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <Navbar />
@@ -54,7 +82,7 @@ const Orders = () => {
           <div className="mb-8 flex flex-col justify-between gap-4 border-b border-border pb-6 sm:mb-10 sm:flex-row sm:items-end">
             <div>
               <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
-                Account History
+                Account History & Tracking
               </p>
               <h1 className="mt-2 font-heading text-3xl font-medium tracking-tight text-foreground sm:text-5xl">
                 Orders
@@ -65,12 +93,28 @@ const Orders = () => {
                 )}
               </h1>
             </div>
+
+            <Button
+              size="lg"
+              nativeButton={false}
+              render={<Link to="/shop" />}
+              className="w-fit text-xs font-medium tracking-widest uppercase"
+            >
+              Shop more
+              <IconArrowRight stroke={1.5} data-icon="inline-end" />
+            </Button>
           </div>
+
+          {actionError && (
+            <div className="mb-6 rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+              {actionError}
+            </div>
+          )}
 
           {loading ? (
             <div className="space-y-4">
-              <Skeleton className="h-56 w-full rounded-3xl" />
-              <Skeleton className="h-56 w-full rounded-3xl" />
+              <Skeleton className="h-72 w-full rounded-3xl" />
+              <Skeleton className="h-72 w-full rounded-3xl" />
             </div>
           ) : error ? (
             <div className="flex flex-col items-center justify-center rounded-3xl border border-border bg-secondary/30 py-20 text-center">
@@ -104,14 +148,19 @@ const Orders = () => {
                 render={<Link to="/shop" />}
                 className="mt-8 px-6 text-xs font-medium tracking-widest uppercase"
               >
-                Explore the archive
+                Shop more
                 <IconArrowRight stroke={1.5} data-icon="inline-end" />
               </Button>
             </div>
           ) : (
-            <div className="space-y-5">
+            <div className="space-y-6">
               {orders.map((order) => (
-                <OrderCard key={order.id} order={order} />
+                <OrderCard
+                  key={order.id}
+                  order={order}
+                  cancelling={cancellingId === order.id}
+                  onCancel={handleCancelOrder}
+                />
               ))}
             </div>
           )}

@@ -244,3 +244,58 @@ export const getOrderById = async (req, res) => {
     });
   }
 };
+
+export const cancelOrder = async (req, res) => {
+  try {
+    const orderId = Number.parseInt(req.params.id, 10);
+    if (!Number.isFinite(orderId) || orderId <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid order ID",
+      });
+    }
+
+    const [existing] = await db
+      .select()
+      .from(orders)
+      .where(and(eq(orders.id, orderId), eq(orders.userId, req.appUser.id)))
+      .limit(1);
+
+    if (!existing) {
+      return res.status(404).json({
+        success: false,
+        message: "Order not found",
+      });
+    }
+
+    if (!["pending", "confirmed"].includes(existing.status)) {
+      return res.status(400).json({
+        success: false,
+        message: `Orders in "${existing.status}" status cannot be cancelled`,
+      });
+    }
+
+    const [updated] = await db
+      .update(orders)
+      .set({ status: "cancelled", updatedAt: new Date() })
+      .where(eq(orders.id, existing.id))
+      .returning();
+
+    const items = await db
+      .select()
+      .from(orderItems)
+      .where(eq(orderItems.orderId, updated.id));
+
+    return res.status(200).json({
+      success: true,
+      message: "Order cancelled",
+      data: { ...updated, items },
+    });
+  } catch (error) {
+    console.error("Failed to cancel order:", error.message);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to cancel order",
+    });
+  }
+};

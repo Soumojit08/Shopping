@@ -66,9 +66,13 @@ router.post("/addresses", resolveCartUser, controllers.CreateAddress);
 router.patch("/addresses/:id", resolveCartUser, controllers.UpdateAddress);
 router.delete("/addresses/:id", resolveCartUser, controllers.DeleteAddress);
 
+// public newsletter route
+router.post("/subscribers", controllers.SubscribeNewsletter);
+
 // protected order routes (Clerk JWT required)
 router.get("/orders", resolveCartUser, controllers.GetOrders);
 router.get("/orders/:id", resolveCartUser, controllers.GetOrderById);
 router.post("/orders", resolveCartUser, controllers.CreateOrder);
+router.patch("/orders/:id/cancel", resolveCartUser, controllers.CancelOrder);
 
 export default router;
