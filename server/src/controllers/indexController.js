@@ -1,4 +1,6 @@
 import getAllProducts from "./get/getAllProducts.controller.js";
+import getCuratedCategories from "./get/getCuratedCategories.controller.js";
+import getFeaturedProducts from "./get/getFeaturedProducts.controller.js";
 import getProductById from "./get/getProductById.controller.js";
 import getProductFilters from "./get/getProductFilters.controller.js";
 import {
@@ -38,6 +40,8 @@ import { handleClerkWebhook } from "./webhooks/clerkWebhook.controller.js";
 
 const controllers = {
   GetAllProducts: getAllProducts,
+  GetCuratedCategories: getCuratedCategories,
+  GetFeaturedProducts: getFeaturedProducts,
   GetProductById: getProductById,
   GetProductFilters: getProductFilters,
   GetCategories: getCategories,

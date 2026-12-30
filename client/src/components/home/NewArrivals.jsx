@@ -1,11 +1,63 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { IconArrowUpRight, IconPlus } from "@tabler/icons-react";
+import { IconArrowUpRight } from "@tabler/icons-react";
+import ProductCard from "@/components/store/ProductCard";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { products } from "@/lib/products";
+import { Skeleton } from "@/components/ui/skeleton";
+import api from "@/lib/axios";
+
+const FeaturedSkeleton = () => (
+  <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 sm:gap-y-12 lg:grid-cols-4">
+    {Array.from({ length: 4 }).map((_, index) => (
+      <div key={index} className="flex flex-col gap-3">
+        <AspectRatio ratio={3 / 4}>
+          <Skeleton className="h-full w-full rounded-2xl" />
+        </AspectRatio>
+        <div className="space-y-2 px-0.5">
+          <div className="flex justify-between gap-3">
+            <Skeleton className="h-3 w-20" />
+            <Skeleton className="h-3 w-12" />
+          </div>
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-3 w-16" />
+          <Skeleton className="h-8 w-full rounded-4xl" />
+        </div>
+      </div>
+    ))}
+  </div>
+);
 
 const NewArrivals = () => {
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+
+    const loadFeatured = async () => {
+      try {
+        const response = await api.get("/featured-products");
+        if (!active) return;
+        setItems(response.data?.data || []);
+        setError(false);
+      } catch (err) {
+        if (!active) return;
+        console.error("Failed to fetch featured products:", err);
+        setError(true);
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+
+    loadFeatured();
+    return () => {
+      active = false;
+    };
+  }, [retryCount]);
+
   return (
     <section
       id="new-in"
@@ -14,10 +66,10 @@ const NewArrivals = () => {
       <div className="mb-10 flex flex-col justify-between gap-4 sm:mb-12 sm:flex-row sm:items-end">
         <div>
           <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
-            New Arrivals
+            Featured Edit
           </p>
           <h2 className="mt-3 font-heading text-2xl font-medium tracking-tight text-foreground sm:text-4xl">
-            Season essentials
+            Top picks by category
           </h2>
         </div>
 
@@ -33,77 +85,32 @@ const NewArrivals = () => {
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 gap-x-5 gap-y-10 sm:grid-cols-2 sm:gap-y-12 lg:grid-cols-4">
-        {products.map((item) => (
-          <article key={item.code} className="group flex flex-col">
-            <AspectRatio
-              ratio={3 / 4}
-              className={`overflow-hidden rounded-2xl border border-border/70 ${item.surface}`}
-            >
-              <div className="flex h-full flex-col justify-between p-5 transition-transform duration-500 ease-out group-hover:scale-105">
-                <div className="flex items-start justify-between">
-                  <span className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
-                    {item.code}
-                  </span>
-                  {item.tag && (
-                    <Badge
-                      variant="outline"
-                      className="bg-background/80 text-xs font-medium tracking-wider uppercase backdrop-blur-sm"
-                    >
-                      {item.tag}
-                    </Badge>
-                  )}
-                </div>
-
-                <div className="my-auto text-center">
-                  <p className="font-heading text-xl font-medium tracking-tight text-foreground/85">
-                    {item.name}
-                  </p>
-                  <p className="mt-1.5 text-xs tracking-wide text-muted-foreground">
-                    {item.material}
-                  </p>
-                </div>
-
-                <div className="flex justify-end">
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    className="rounded-full border border-border bg-background/90 text-xs font-medium tracking-wider uppercase opacity-95 backdrop-blur-sm transition-all duration-300 hover:bg-primary hover:text-primary-foreground sm:opacity-0 sm:group-hover:opacity-100"
-                  >
-                    <IconPlus stroke={1.6} data-icon="inline-start" />
-                    Quick add
-                  </Button>
-                </div>
-              </div>
-            </AspectRatio>
-
-            <div className="mt-4 space-y-1.5 px-0.5">
-              <div className="flex items-baseline justify-between gap-3">
-                <h3 className="text-sm font-medium tracking-tight text-foreground">
-                  {item.name}
-                </h3>
-                <span className="text-sm font-normal tabular-nums text-muted-foreground">
-                  {item.price}
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between">
-                <span className="text-xs text-muted-foreground">
-                  {item.color}
-                </span>
-                <div className="flex items-center gap-1.5">
-                  {item.swatches.map((swatch, idx) => (
-                    <span
-                      key={idx}
-                      className={`size-2.5 rounded-full ${swatch}`}
-                    />
-                  ))}
-                </div>
-              </div>
-            </div>
-          </article>
-        ))}
-      </div>
+      {loading ? (
+        <FeaturedSkeleton />
+      ) : error ? (
+        <div className="flex flex-col items-center justify-center rounded-3xl border border-border bg-secondary/30 py-16 text-center">
+          <p className="text-sm text-muted-foreground">
+            Could not load featured pieces right now.
+          </p>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setLoading(true);
+              setRetryCount((prev) => prev + 1);
+            }}
+            className="mt-4 text-xs font-medium tracking-widest uppercase"
+          >
+            Try again
+          </Button>
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 sm:gap-y-12 lg:grid-cols-4">
+          {items.map((product) => (
+            <ProductCard key={product.pId} product={product} />
+          ))}
+        </div>
+      )}
     </section>
   );
 };

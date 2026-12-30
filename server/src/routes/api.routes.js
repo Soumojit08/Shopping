@@ -30,6 +30,8 @@ router.get("/health", async (req, res) => {
 
 // public products routes
 router.get("/get-products", controllers.GetAllProducts);
+router.get("/featured-products", controllers.GetFeaturedProducts);
+router.get("/curated-categories", controllers.GetCuratedCategories);
 router.get("/products/:id", controllers.GetProductById);
 
 // public filter routes

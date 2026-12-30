@@ -1,9 +1,62 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { IconArrowRight, IconArrowUpRight } from "@tabler/icons-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/components/ui/carousel";
+import { Skeleton } from "@/components/ui/skeleton";
+import overcoat from "../../assets/overcoat.jpg";
+import overcoat1 from "../../assets/overcoat1.jpg";
+import overcoat2 from "../../assets/overcoat2.jpg";
+
+const heroSlides = [
+  { src: overcoat, alt: "Double-Faced Wool Overcoat — Look 01", label: "Look 01" },
+  { src: overcoat1, alt: "Tailored Wool Overcoat — Look 02", label: "Look 02" },
+  { src: overcoat2, alt: "Structured Winter Overcoat — Look 03", label: "Look 03" },
+];
 
 const Hero = () => {
+  const [carouselApi, setCarouselApi] = useState(null);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [loadedMap, setLoadedMap] = useState({});
+
+  useEffect(() => {
+    if (!carouselApi) return;
+
+    const handleSelect = () => {
+      setActiveIndex(carouselApi.selectedScrollSnap());
+    };
+
+    handleSelect();
+    carouselApi.on("select", handleSelect);
+    return () => {
+      carouselApi.off("select", handleSelect);
+    };
+  }, [carouselApi]);
+
+  useEffect(() => {
+    if (!carouselApi || paused) return;
+
+    const timer = setInterval(() => {
+      carouselApi.scrollNext();
+    }, 4500);
+
+    return () => clearInterval(timer);
+  }, [carouselApi, paused]);
+
+  const markLoaded = (index) => {
+    setLoadedMap((prev) => ({ ...prev, [index]: true }));
+  };
+
+  const activeSlide = heroSlides[activeIndex] || heroSlides[0];
+
   return (
     <section className="border-b border-border bg-background">
       <div className="mx-auto grid max-w-7xl lg:min-h-160 lg:grid-cols-12">
@@ -78,58 +131,94 @@ const Hero = () => {
           </div>
         </div>
 
-        {/* Right editorial lookbook frame */}
-        <div className="relative flex min-h-80 flex-col justify-between overflow-hidden bg-secondary p-4 sm:min-h-128 sm:p-10 lg:col-span-6 lg:min-h-0 lg:p-12 xl:col-span-7">
-          {/* Subtle architectural hairline frame */}
-          <div className="pointer-events-none absolute inset-4 rounded-2xl border border-border/70 sm:inset-10 sm:rounded-3xl lg:inset-12" />
-
-          {/* Oversized tonal edition numeral */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 select-none font-heading text-8xl leading-none font-medium tracking-tighter text-foreground/5 sm:text-9xl"
+        {/* Right editorial overcoat campaign carousel */}
+        <div
+          className="group relative min-h-96 overflow-hidden bg-secondary sm:min-h-128 lg:col-span-6 lg:min-h-0 xl:col-span-7"
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+        >
+          <Carousel
+            setApi={setCarouselApi}
+            opts={{ loop: true }}
+            className="absolute inset-0 h-full w-full [&>[data-slot=carousel-content]]:h-full"
           >
-            04
-          </div>
+            <CarouselContent className="ml-0 h-full">
+              {heroSlides.map((slide, index) => {
+                const isLoaded = Boolean(loadedMap[index]);
+                return (
+                  <CarouselItem
+                    key={slide.label}
+                    className="relative h-full min-h-96 pl-0 sm:min-h-128 lg:min-h-full"
+                  >
+                    {!isLoaded && (
+                      <Skeleton className="absolute inset-0 h-full w-full rounded-none" />
+                    )}
+                    <img
+                      src={slide.src}
+                      alt={slide.alt}
+                      onLoad={() => markLoaded(index)}
+                      className={`h-full w-full object-cover object-top brightness-105 contrast-110 saturate-105 transition-all duration-700 ease-out group-hover:scale-105 ${
+                        isLoaded ? "opacity-100" : "opacity-0"
+                      }`}
+                    />
+                  </CarouselItem>
+                );
+              })}
+            </CarouselContent>
 
-          <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 p-3 text-xs font-medium tracking-widest text-muted-foreground uppercase sm:p-6">
-            <span>Look 01 — 24</span>
+            {/* Inside-frame prev / next controls */}
+            <CarouselPrevious
+              variant="secondary"
+              className="left-4 z-20 border border-border bg-background/85 text-foreground backdrop-blur-sm transition-all duration-300 hover:bg-background md:opacity-0 md:group-hover:opacity-100"
+            />
+            <CarouselNext
+              variant="secondary"
+              className="right-4 z-20 border border-border bg-background/85 text-foreground backdrop-blur-sm transition-all duration-300 hover:bg-background md:opacity-0 md:group-hover:opacity-100"
+            />
+          </Carousel>
+
+          {/* Subtle top & bottom gradient scrims for legible labels */}
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-28 bg-linear-to-b from-background/70 to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-32 bg-linear-to-t from-background/75 to-transparent" />
+
+          <div className="pointer-events-none relative z-10 flex flex-wrap items-center justify-between gap-2 p-6 text-xs font-medium tracking-widest text-foreground uppercase sm:p-8 lg:p-10">
+            <span className="tabular-nums">
+              {activeSlide.label} — 0{heroSlides.length}
+            </span>
             <span>Copenhagen Studio</span>
           </div>
 
-          {/* Center minimal silhouette note */}
-          <div className="relative z-10 mx-auto max-w-xs px-4 py-8 text-center sm:py-0">
-            <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
-              Featured Silhouette
-            </p>
-            <p className="mt-3 font-heading text-xl font-medium tracking-tight text-foreground sm:text-3xl">
-              Double-Faced Wool Overcoat
-            </p>
-            <p className="mt-2 text-xs tracking-wide text-muted-foreground">
-              100% Virgin Wool · Hand-finished seams
-            </p>
-          </div>
-
-          {/* Bottom floating garment index card */}
-          <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 p-3 sm:items-end sm:gap-4 sm:p-6">
+          <div className="absolute inset-x-0 bottom-0 z-20 flex flex-wrap items-center justify-between gap-3 p-6 sm:p-8 lg:p-10">
+            {/* Slide indicators */}
             <div className="flex items-center gap-2">
-              <span className="size-3 rounded-full bg-primary ring-1 ring-border ring-offset-2 ring-offset-secondary" />
-              <span className="size-3 rounded-full bg-muted-foreground/60" />
-              <span className="size-3 rounded-full bg-background ring-1 ring-border" />
-              <span className="ml-1 text-xs font-medium tracking-widest text-muted-foreground uppercase">
-                3 tones
-              </span>
+              {heroSlides.map((slide, index) => {
+                const isActive = index === activeIndex;
+                return (
+                  <button
+                    key={slide.label}
+                    type="button"
+                    aria-label={`Show ${slide.label}`}
+                    onClick={() => carouselApi?.scrollTo(index)}
+                    className={`h-1.5 rounded-full transition-all duration-300 ${
+                      isActive
+                        ? "w-6 bg-foreground"
+                        : "w-1.5 bg-foreground/40 hover:bg-foreground/70"
+                    }`}
+                  />
+                );
+              })}
             </div>
 
             <Link
               to="/shop?sort=popular"
-              className="group inline-flex items-center gap-2 rounded-3xl border border-border bg-background/90 px-4 py-2 text-xs font-medium tracking-wider text-foreground backdrop-blur-sm transition-colors duration-300 hover:bg-background"
+              className="group/pill inline-flex items-center gap-2 rounded-3xl border border-border bg-background/90 px-4 py-2 text-xs font-medium tracking-wider text-foreground backdrop-blur-sm transition-colors duration-300 hover:bg-background"
             >
-              <span className="tabular-nums">From ₹169</span>
+              <span className="tabular-nums">From ₹1699</span>
               <span className="text-border">|</span>
               <span className="uppercase">Explore edit</span>
               <IconArrowRight
                 stroke={1.5}
-                className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5"
+                className="size-3.5 transition-transform duration-300 group-hover/pill:translate-x-0.5"
               />
             </Link>
           </div>
