@@ -1,51 +1,155 @@
-import { sql } from "drizzle-orm";
+import { and, count, desc, isNotNull, ne, sql } from "drizzle-orm";
 import { db } from "../../db/index.js";
+import { womenProducts } from "../../db/schema.js";
+import {
+  buildProductFilterConditions,
+  NUMERIC_RATING_SQL,
+  parseAppliedFilters,
+  RATING_THRESHOLDS,
+  SORT_OPTIONS,
+} from "../../utils/productFilters.js";
+
+const withNonEmpty = (baseWhere, column) => {
+  const nonEmpty = and(isNotNull(column), ne(sql`TRIM(${column})`, ""));
+  return baseWhere ? and(baseWhere, nonEmpty) : nonEmpty;
+};
 
 const getProductFilters = async (req, res) => {
   try {
-    const [brandsResult, coloursResult, priceResult] = await Promise.all([
-      db.execute(sql`
-        SELECT brand AS label, COUNT(*)::int AS count
-        FROM "women-products"
-        WHERE brand IS NOT NULL AND brand <> ''
-        GROUP BY brand
-        ORDER BY count DESC, brand ASC
-        LIMIT 20
-      `),
-      db.execute(sql`
-        SELECT colour AS label, COUNT(*)::int AS count
-        FROM "women-products"
-        WHERE colour IS NOT NULL AND colour <> ''
-        GROUP BY colour
-        ORDER BY count DESC, colour ASC
-        LIMIT 16
-      `),
-      db.execute(sql`
-        SELECT
-          COALESCE(FLOOR(MIN(price)), 0)::int AS min_price,
-          COALESCE(CEIL(MAX(price)), 0)::int AS max_price,
-          COUNT(*)::int AS total_products
-        FROM "women-products"
-        WHERE price IS NOT NULL
-      `),
+    const applied = parseAppliedFilters(req.query);
+
+    const fullWhere = buildProductFilterConditions(applied);
+    const categoryWhere = buildProductFilterConditions(applied, ["category"]);
+    const brandWhere = buildProductFilterConditions(applied, ["brand"]);
+    const colourWhere = buildProductFilterConditions(applied, ["colour"]);
+    const ratingWhere = buildProductFilterConditions(applied, ["rating"]);
+
+    const [
+      categoryRows,
+      brandRows,
+      colourRows,
+      priceBoundsRows,
+      ratingRows,
+      totalRows,
+      globalStatsRows,
+    ] = await Promise.all([
+      db
+        .select({
+          label: womenProducts.products,
+          count: sql`COUNT(*)::int`,
+        })
+        .from(womenProducts)
+        .where(withNonEmpty(categoryWhere, womenProducts.products))
+        .groupBy(womenProducts.products)
+        .orderBy(desc(sql`COUNT(*)`), womenProducts.products)
+        .limit(20),
+
+      db
+        .select({
+          label: womenProducts.brand,
+          count: sql`COUNT(*)::int`,
+        })
+        .from(womenProducts)
+        .where(withNonEmpty(brandWhere, womenProducts.brand))
+        .groupBy(womenProducts.brand)
+        .orderBy(desc(sql`COUNT(*)`), womenProducts.brand)
+        .limit(25),
+
+      db
+        .select({
+          label: womenProducts.colour,
+          count: sql`COUNT(*)::int`,
+        })
+        .from(womenProducts)
+        .where(withNonEmpty(colourWhere, womenProducts.colour))
+        .groupBy(womenProducts.colour)
+        .orderBy(desc(sql`COUNT(*)`), womenProducts.colour)
+        .limit(20),
+
+      db
+        .select({
+          min: sql`COALESCE(FLOOR(MIN(${womenProducts.price})), 0)::int`,
+          max: sql`COALESCE(CEIL(MAX(${womenProducts.price})), 0)::int`,
+        })
+        .from(womenProducts)
+        .where(isNotNull(womenProducts.price)),
+
+      db
+        .select({
+          gte45: sql`COUNT(*) FILTER (WHERE ${NUMERIC_RATING_SQL} >= 4.5)::int`,
+          gte40: sql`COUNT(*) FILTER (WHERE ${NUMERIC_RATING_SQL} >= 4.0)::int`,
+          gte35: sql`COUNT(*) FILTER (WHERE ${NUMERIC_RATING_SQL} >= 3.5)::int`,
+        })
+        .from(womenProducts)
+        .where(ratingWhere),
+
+      db.select({ total: count() }).from(womenProducts).where(fullWhere),
+
+      db
+        .select({
+          total: sql`COUNT(*)::int`,
+          under2000: sql`COUNT(*) FILTER (WHERE ${womenProducts.price} <= 2000)::int`,
+          topRated: sql`COUNT(*) FILTER (WHERE ${NUMERIC_RATING_SQL} >= 4.5)::int`,
+        })
+        .from(womenProducts),
     ]);
 
-    const priceRow = priceResult.rows[0] || {
-      min_price: 0,
-      max_price: 10000,
-      total_products: 0,
+    const priceBounds = priceBoundsRows[0] || { min: 0, max: 10000 };
+    const ratingCounts = ratingRows[0] || { gte45: 0, gte40: 0, gte35: 0 };
+    const globalStats = globalStatsRows[0] || {
+      total: 0,
+      under2000: 0,
+      topRated: 0,
     };
+
+    const countByRating = {
+      4.5: ratingCounts.gte45,
+      4: ratingCounts.gte40,
+      3.5: ratingCounts.gte35,
+    };
+
+    const ratings = RATING_THRESHOLDS.map((item) => ({
+      value: item.value,
+      label: item.label,
+      count: countByRating[item.value] ?? 0,
+    }));
+
+    const quickFilters = [
+      {
+        key: "all",
+        label: "All pieces",
+        params: {},
+        count: globalStats.total,
+      },
+      {
+        key: "under_2000",
+        label: "Under ₹2,000",
+        params: { minPrice: "", maxPrice: "2000" },
+        count: globalStats.under2000,
+      },
+      {
+        key: "top_rated",
+        label: "Top rated 4.5+",
+        params: { minRating: "4.5" },
+        count: globalStats.topRated,
+      },
+    ];
 
     return res.status(200).json({
       success: true,
       data: {
-        brands: brandsResult.rows,
-        colours: coloursResult.rows,
+        categories: categoryRows,
+        brands: brandRows,
+        colours: colourRows,
         priceRange: {
-          min: priceRow.min_price,
-          max: priceRow.max_price,
+          min: priceBounds.min,
+          max: priceBounds.max,
         },
-        totalProducts: priceRow.total_products,
+        ratings,
+        sortOptions: SORT_OPTIONS,
+        quickFilters,
+        totalProducts: Number(totalRows[0]?.total ?? 0),
+        appliedFilters: applied,
       },
     });
   } catch (error) {

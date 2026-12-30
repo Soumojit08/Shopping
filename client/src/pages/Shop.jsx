@@ -17,38 +17,69 @@ import { formatPrice } from "@/lib/format";
 
 const ITEMS_PER_PAGE = 50;
 
+const splitParam = (value) =>
+  value
+    ? value
+        .split(",")
+        .map((item) => item.trim())
+        .filter(Boolean)
+    : [];
+
+const buildFilterQueryParams = (filters) => {
+  const params = {};
+  if (filters.search) params.search = filters.search;
+  if (filters.categories.length > 0) {
+    params.category = filters.categories.join(",");
+  }
+  if (filters.brands.length > 0) params.brand = filters.brands.join(",");
+  if (filters.colours.length > 0) params.colour = filters.colours.join(",");
+  if (filters.minPrice) params.minPrice = filters.minPrice;
+  if (filters.maxPrice) params.maxPrice = filters.maxPrice;
+  if (filters.minRating) params.minRating = filters.minRating;
+  return params;
+};
+
 const Shop = () => {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const page = Math.max(1, Number.parseInt(searchParams.get("page"), 10) || 1);
   const search = searchParams.get("search") || "";
-  const brand = searchParams.get("brand") || "";
-  const colour = searchParams.get("colour") || "";
+  const categoryParam = searchParams.get("category") || "";
+  const brandParam = searchParams.get("brand") || "";
+  const colourParam = searchParams.get("colour") || "";
   const minPrice = searchParams.get("minPrice") || "";
   const maxPrice = searchParams.get("maxPrice") || "";
   const minRating = searchParams.get("minRating") || "";
   const sort = searchParams.get("sort") || "default";
 
+  const selectedCategories = splitParam(categoryParam);
+  const selectedBrands = splitParam(brandParam);
+  const selectedColours = splitParam(colourParam);
+
   const [denseGrid, setDenseGrid] = useState(true);
   const [retryCount, setRetryCount] = useState(0);
   const [filters, setFilters] = useState({
+    categories: [],
     brands: [],
     colours: [],
     priceRange: { min: 0, max: 10000 },
+    ratings: [],
+    sortOptions: [],
+    quickFilters: [],
     totalProducts: 0,
   });
 
-  const requestKey = [
-    page,
+  const filterKey = [
     search,
-    brand,
-    colour,
+    categoryParam,
+    brandParam,
+    colourParam,
     minPrice,
     maxPrice,
     minRating,
-    sort,
-    retryCount,
   ].join("|");
+
+  const requestKey = `${page}|${filterKey}|${sort}|${retryCount}`;
 
   const [state, setState] = useState({
     key: "",
@@ -62,37 +93,67 @@ const Shop = () => {
     error: "",
   });
 
+  // Fetch dynamic faceted filter options from the backend API
   useEffect(() => {
     let active = true;
+
     const loadFilters = async () => {
       try {
-        const response = await api.get("/product-filters");
+        const params = buildFilterQueryParams({
+          search,
+          categories: splitParam(categoryParam),
+          brands: splitParam(brandParam),
+          colours: splitParam(colourParam),
+          minPrice,
+          maxPrice,
+          minRating,
+        });
+        const response = await api.get("/product-filters", { params });
         if (!active || !response.data?.data) return;
         setFilters(response.data.data);
       } catch (err) {
         console.error("Failed to fetch product filters:", err);
       }
     };
+
     loadFilters();
     return () => {
       active = false;
     };
-  }, []);
+  }, [
+    filterKey,
+    search,
+    categoryParam,
+    brandParam,
+    colourParam,
+    minPrice,
+    maxPrice,
+    minRating,
+  ]);
 
+  // Fetch products strictly from the backend API
   useEffect(() => {
     let active = true;
     const currentKey = requestKey;
 
     const loadProducts = async () => {
       try {
-        const params = { page, limit: ITEMS_PER_PAGE };
-        if (search) params.search = search;
-        if (brand) params.brand = brand;
-        if (colour) params.colour = colour;
-        if (minPrice) params.minPrice = minPrice;
-        if (maxPrice) params.maxPrice = maxPrice;
-        if (minRating) params.minRating = minRating;
-        if (sort && sort !== "default") params.sort = sort;
+        const params = {
+          page,
+          limit: ITEMS_PER_PAGE,
+          ...buildFilterQueryParams({
+            search,
+            categories: splitParam(categoryParam),
+            brands: splitParam(brandParam),
+            colours: splitParam(colourParam),
+            minPrice,
+            maxPrice,
+            minRating,
+          }),
+        };
+        if (sort && sort !== "default") {
+          params.sort = sort;
+        }
 
         const response = await api.get("/get-products", { params });
         if (!active) return;
@@ -133,8 +194,9 @@ const Shop = () => {
     requestKey,
     page,
     search,
-    brand,
-    colour,
+    categoryParam,
+    brandParam,
+    colourParam,
     minPrice,
     maxPrice,
     minRating,
@@ -143,12 +205,28 @@ const Shop = () => {
 
   const loading = state.key !== requestKey;
   const { products, pagination, error } = state;
-  const activeFilters = { search, brand, colour, minPrice, maxPrice, minRating };
+
+  const activeFilters = {
+    search,
+    categories: selectedCategories,
+    brands: selectedBrands,
+    colours: selectedColours,
+    minPrice,
+    maxPrice,
+    minRating,
+  };
 
   const activeChips = [];
   if (search) activeChips.push({ key: "search", label: `"${search}"` });
-  if (brand) activeChips.push({ key: "brand", label: brand });
-  if (colour) activeChips.push({ key: "colour", label: colour });
+  selectedCategories.forEach((value) =>
+    activeChips.push({ key: `category:${value}`, param: "category", value, label: value }),
+  );
+  selectedBrands.forEach((value) =>
+    activeChips.push({ key: `brand:${value}`, param: "brand", value, label: value }),
+  );
+  selectedColours.forEach((value) =>
+    activeChips.push({ key: `colour:${value}`, param: "colour", value, label: value }),
+  );
   if (minPrice || maxPrice) {
     const lowLabel = formatPrice(minPrice || filters.priceRange.min);
     const highLabel = formatPrice(maxPrice || filters.priceRange.max);
@@ -170,6 +248,16 @@ const Shop = () => {
     setSearchParams(next);
   };
 
+  const toggleMultiParam = (paramKey, value) => {
+    const current = splitParam(searchParams.get(paramKey));
+    const lower = value.toLowerCase();
+    const exists = current.some((item) => item.toLowerCase() === lower);
+    const updated = exists
+      ? current.filter((item) => item.toLowerCase() !== lower)
+      : [...current, value];
+    updateParams({ [paramKey]: updated.join(","), page: 1 });
+  };
+
   const handleClearAll = () => {
     const next = new URLSearchParams();
     if (sort && sort !== "default") next.set("sort", sort);
@@ -177,10 +265,14 @@ const Shop = () => {
   };
 
   const handleRemoveChip = (chipKey) => {
-    if (chipKey === "price") {
+    const chip = activeChips.find((item) => item.key === chipKey);
+    if (!chip) return;
+    if (chip.param) {
+      toggleMultiParam(chip.param, chip.value);
+    } else if (chip.key === "price") {
       updateParams({ minPrice: "", maxPrice: "", page: 1 });
     } else {
-      updateParams({ [chipKey]: "", page: 1 });
+      updateParams({ [chip.key]: "", page: 1 });
     }
   };
 
@@ -196,13 +288,16 @@ const Shop = () => {
     pagination.total,
   );
 
-  const heading = brand
-    ? brand
-    : colour
-      ? `${colour} edit`
-      : search
-        ? `Search: "${search}"`
-        : "The Archive";
+  const heading =
+    selectedCategories.length === 1
+      ? selectedCategories[0]
+      : selectedBrands.length === 1
+        ? selectedBrands[0]
+        : selectedColours.length === 1
+          ? `${selectedColours[0]} edit`
+          : search
+            ? `Search: "${search}"`
+            : "The Archive";
 
   return (
     <SidebarProvider defaultOpen={true}>
@@ -211,6 +306,7 @@ const Shop = () => {
         activeFilters={activeFilters}
         activeFilterCount={activeChips.length}
         onUpdateParams={updateParams}
+        onToggleMultiParam={toggleMultiParam}
         onClearAll={handleClearAll}
       />
 
@@ -237,6 +333,7 @@ const Shop = () => {
             denseGrid={denseGrid}
             onDensityChange={setDenseGrid}
             sort={sort}
+            sortOptions={filters.sortOptions}
             onSortChange={(nextSort) =>
               updateParams({ sort: nextSort, page: 1 })
             }
@@ -269,8 +366,7 @@ const Shop = () => {
                   No matching pieces
                 </p>
                 <p className="mt-2 max-w-sm text-sm text-muted-foreground">
-                  Try widening your price range or clearing a selected brand or
-                  colour filter.
+                  Try widening your price range or clearing a selected filter.
                 </p>
                 <Button
                   variant="outline"

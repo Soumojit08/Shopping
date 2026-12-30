@@ -10,13 +10,6 @@ import {
 } from "@/components/ui/select";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 
-const sortOptions = [
-  { value: "default", label: "Featured" },
-  { value: "price_asc", label: "Price: Low to High" },
-  { value: "price_desc", label: "Price: High to Low" },
-  { value: "rating_desc", label: "Top Rated" },
-];
-
 const ShopToolbar = ({
   activeFilterCount,
   loading,
@@ -27,6 +20,7 @@ const ShopToolbar = ({
   denseGrid,
   onDensityChange,
   sort,
+  sortOptions,
   onSortChange,
 }) => {
   const activeSortLabel =
@@ -75,25 +69,27 @@ const ShopToolbar = ({
             </Button>
           </div>
 
-          <Select
-            value={sort}
-            onValueChange={(nextSort) => {
-              if (nextSort) {
-                onSortChange(nextSort);
-              }
-            }}
-          >
-            <SelectTrigger size="sm" className="w-44 bg-secondary/50">
-              <SelectValue>{activeSortLabel}</SelectValue>
-            </SelectTrigger>
-            <SelectContent align="end">
-              {sortOptions.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          {sortOptions.length > 0 && (
+            <Select
+              value={sort}
+              onValueChange={(nextSort) => {
+                if (nextSort) {
+                  onSortChange(nextSort);
+                }
+              }}
+            >
+              <SelectTrigger size="sm" className="w-44 bg-secondary/50">
+                <SelectValue>{activeSortLabel}</SelectValue>
+              </SelectTrigger>
+              <SelectContent align="end">
+                {sortOptions.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
         </div>
       </div>
     </div>

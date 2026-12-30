@@ -15,8 +15,14 @@ router.get("/health", async (req, res) => {
   }
 });
 
+// products routes
 router.get("/get-products", controllers.GetAllProducts);
-router.get("/product-filters", controllers.GetProductFilters);
 router.get("/products/:id", controllers.GetProductById);
+
+// filter routes
+router.get("/product-filters", controllers.GetProductFilters);
+router.get("/filters/categories", controllers.GetCategories);
+router.get("/filters/brands", controllers.GetBrands);
+router.get("/filters/colours", controllers.GetColours);
 
 export default router;
