@@ -48,6 +48,16 @@ import {
   getAdminProducts,
   updateAdminProduct,
 } from "./admin/adminProducts.controller.js";
+import {
+  getAdminUsers,
+  updateAdminUserRole,
+} from "./admin/adminUsers.controller.js";
+import {
+  flushAdminCache,
+  getAdminSettings,
+  getPublicSettings,
+  updateAdminSettings,
+} from "./admin/adminSettings.controller.js";
 import { handleClerkWebhook } from "./webhooks/clerkWebhook.controller.js";
 
 const controllers = {
@@ -89,6 +99,12 @@ const controllers = {
   CreateAdminProduct: createAdminProduct,
   UpdateAdminProduct: updateAdminProduct,
   DeleteAdminProduct: deleteAdminProduct,
+  GetAdminUsers: getAdminUsers,
+  UpdateAdminUserRole: updateAdminUserRole,
+  GetPublicSettings: getPublicSettings,
+  GetAdminSettings: getAdminSettings,
+  UpdateAdminSettings: updateAdminSettings,
+  FlushAdminCache: flushAdminCache,
   HandleClerkWebhook: handleClerkWebhook,
 };
 

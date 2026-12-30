@@ -4,15 +4,14 @@ import { useAuth } from "@clerk/react";
 import {
   IconArrowUpRight,
   IconRefresh,
-  IconSettings,
-  IconUsers,
 } from "@tabler/icons-react";
 import AdminSidebar from "@/components/admin/AdminSidebar";
 import AdminStatCards from "@/components/admin/AdminStatCards";
 import AdminAnalyticsPanel from "@/components/admin/AdminAnalyticsPanel";
 import AdminOrdersPanel from "@/components/admin/AdminOrdersPanel";
 import AdminProductsPanel from "@/components/admin/AdminProductsPanel";
-import AdminSectionPlaceholder from "@/components/admin/AdminSectionPlaceholder";
+import AdminCustomersPanel from "@/components/admin/AdminCustomersPanel";
+import AdminSettingsPanel from "@/components/admin/AdminSettingsPanel";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -251,26 +250,10 @@ const Admin = () => {
           )}
 
           {activeSection === "customers" && (
-            <AdminSectionPlaceholder
-              title="Customers"
-              description="Registered accounts, order volume, and role permissions."
-              icon={IconUsers}
-              columns={["Name", "Email", "Role", "Orders", "Joined"]}
-              emptyTitle="Customers directory ready"
-              emptyDescription="Connect an admin users endpoint to inspect customer profiles and manage admin or user permissions."
-            />
+            <AdminCustomersPanel onUsersChange={refreshAnalyticsSilently} />
           )}
 
-          {activeSection === "settings" && (
-            <AdminSectionPlaceholder
-              title="Settings"
-              description="Storefront banners, shipping thresholds, and cache settings."
-              icon={IconSettings}
-              columns={["Setting", "Current Value", "Scope", "Status"]}
-              emptyTitle="Settings panel ready"
-              emptyDescription="Add editable settings forms here for shipping fees, announcement banner copy, and cache invalidation actions."
-            />
-          )}
+          {activeSection === "settings" && <AdminSettingsPanel />}
         </main>
       </SidebarInset>
     </SidebarProvider>

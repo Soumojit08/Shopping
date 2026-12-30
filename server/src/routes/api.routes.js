@@ -69,8 +69,9 @@ router.post("/addresses", resolveCartUser, controllers.CreateAddress);
 router.patch("/addresses/:id", resolveCartUser, controllers.UpdateAddress);
 router.delete("/addresses/:id", resolveCartUser, controllers.DeleteAddress);
 
-// public newsletter route
+// public newsletter & storefront settings routes
 router.post("/subscribers", controllers.SubscribeNewsletter);
+router.get("/settings", controllers.GetPublicSettings);
 
 // protected order routes (Clerk JWT required)
 router.get("/orders", resolveCartUser, controllers.GetOrders);
@@ -136,6 +137,40 @@ router.delete(
   requireClerkAuth,
   requireAdmin,
   controllers.DeleteAdminProduct,
+);
+
+// admin customers & roles API
+router.get(
+  "/admin/users",
+  requireClerkAuth,
+  requireAdmin,
+  controllers.GetAdminUsers,
+);
+router.patch(
+  "/admin/users/:id/role",
+  requireClerkAuth,
+  requireAdmin,
+  controllers.UpdateAdminUserRole,
+);
+
+// admin settings & cache API
+router.get(
+  "/admin/settings",
+  requireClerkAuth,
+  requireAdmin,
+  controllers.GetAdminSettings,
+);
+router.patch(
+  "/admin/settings",
+  requireClerkAuth,
+  requireAdmin,
+  controllers.UpdateAdminSettings,
+);
+router.post(
+  "/admin/settings/cache/flush",
+  requireClerkAuth,
+  requireAdmin,
+  controllers.FlushAdminCache,
 );
 
 export default router;

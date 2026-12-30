@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Show, SignInButton, UserButton, useUser } from "@clerk/react";
 import {
@@ -29,6 +29,7 @@ import { useCart } from "@/context/cart-context";
 import { useTheme } from "@/context/theme-context";
 import { useUserProfile } from "@/context/user-context";
 import { useWishlist } from "@/context/wishlist-context";
+import api from "@/lib/axios";
 
 const navLinks = [
   { label: "Popular", to: "/shop?sort=popular" },
@@ -44,16 +45,36 @@ const Navbar = () => {
   const { itemCount, loading: cartLoading } = useCart();
   const { itemCount: wishlistCount, loading: wishlistLoading } = useWishlist();
   const [showAnnouncement, setShowAnnouncement] = useState(true);
+  const [announcement, setAnnouncement] = useState({
+    enabled: true,
+    text: "Complimentary express shipping over ₹2,000 · AW 26",
+  });
   const isHome = pathname === "/";
   const showAdminLink = Boolean(isSignedIn && isAdmin);
 
+  useEffect(() => {
+    if (!isHome) return;
+    let active = true;
+    api
+      .get("/settings")
+      .then((res) => {
+        if (!active || !res.data?.data) return;
+        setAnnouncement({
+          enabled: Boolean(res.data.data.announcementEnabled),
+          text: res.data.data.announcementText || "",
+        });
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [isHome]);
+
   return (
     <header className="sticky top-0 z-40 w-full">
-      {isHome && showAnnouncement && (
+      {isHome && showAnnouncement && announcement.enabled && announcement.text && (
         <div className="relative flex items-center justify-center bg-primary px-10 py-2 text-center text-xs font-medium tracking-wider text-primary-foreground uppercase">
-          <p className="leading-snug">
-            Complimentary express shipping over ₹2,000 · AW 26
-          </p>
+          <p className="leading-snug">{announcement.text}</p>
           <Button
             variant="ghost"
             size="icon-xs"

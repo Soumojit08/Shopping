@@ -303,3 +303,21 @@ export const subscribers = pgTable("subscribers", {
     .defaultNow()
     .notNull(),
 });
+
+// ---------- Store Settings ----------
+
+export const storeSettings = pgTable("store_settings", {
+  id: integer("id").primaryKey(),
+  announcementText: text("announcement_text")
+    .default("Complimentary express shipping over ₹2,000 · AW 26")
+    .notNull(),
+  announcementEnabled: boolean("announcement_enabled").default(true).notNull(),
+  freeShippingThreshold: numeric("free_shipping_threshold")
+    .default("2000")
+    .notNull(),
+  flatShippingFee: numeric("flat_shipping_fee").default("99").notNull(),
+  supportEmail: text("support_email").default("support@spitty.in").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+});
