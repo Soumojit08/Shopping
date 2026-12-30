@@ -3,39 +3,69 @@ import { Link } from "react-router-dom";
 import { useAuth } from "@clerk/react";
 import {
   IconArrowUpRight,
-  IconChartLine,
-  IconLayoutDashboard,
   IconPackage,
   IconRefresh,
   IconSettings,
-  IconShieldCheck,
   IconShirt,
   IconUsers,
 } from "@tabler/icons-react";
-import Navbar from "@/components/shared/Navbar";
-import Footer from "@/components/shared/Footer";
+import AdminSidebar from "@/components/admin/AdminSidebar";
 import AdminStatCards from "@/components/admin/AdminStatCards";
 import AdminAnalyticsPanel from "@/components/admin/AdminAnalyticsPanel";
 import AdminSectionPlaceholder from "@/components/admin/AdminSectionPlaceholder";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  SidebarInset,
+  SidebarProvider,
+  SidebarTrigger,
+} from "@/components/ui/sidebar";
 import { useUserProfile } from "@/context/user-context";
 import api from "@/lib/axios";
 
-const sectionTabs = [
-  { value: "overview", label: "Overview", icon: IconLayoutDashboard },
-  { value: "analytics", label: "Analytics", icon: IconChartLine },
-  { value: "orders", label: "Orders", icon: IconPackage },
-  { value: "products", label: "Products", icon: IconShirt },
-  { value: "customers", label: "Customers", icon: IconUsers },
-  { value: "settings", label: "Settings", icon: IconSettings },
-];
+const sectionMeta = {
+  overview: {
+    label: "Overview",
+    title: "Studio Overview",
+    subtitle: "Live snapshot of revenue, orders, customers, and catalog scale.",
+  },
+  analytics: {
+    label: "Analytics",
+    title: "Store Analytics",
+    subtitle:
+      "Trend visualization, fulfillment pipeline, and conversion structure.",
+  },
+  orders: {
+    label: "Orders",
+    title: "Order Management",
+    subtitle:
+      "Review orders, update fulfillment statuses, and inspect payment records.",
+  },
+  products: {
+    label: "Products",
+    title: "Product Catalog",
+    subtitle:
+      "Browse catalog items, manage pricing, featured highlights, and visibility.",
+  },
+  customers: {
+    label: "Customers",
+    title: "Customers & Roles",
+    subtitle:
+      "View registered accounts, order counts, and access roles across the storefront.",
+  },
+  settings: {
+    label: "Settings",
+    title: "Store Settings",
+    subtitle:
+      "Configure storefront announcements, shipping thresholds, and cache controls.",
+  },
+};
 
 const Admin = () => {
   const { getToken } = useAuth();
   const { appUser, refreshUser } = useUserProfile();
+  const [activeSection, setActiveSection] = useState("overview");
+  const [range, setRange] = useState("7d");
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -91,107 +121,105 @@ const Admin = () => {
     }
   };
 
-  return (
-    <div className="flex min-h-screen flex-col bg-background text-foreground">
-      <Navbar />
+  const currentMeta = sectionMeta[activeSection] || sectionMeta.overview;
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-10 sm:px-6 lg:px-10">
-        {/* Header */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge
-                variant="secondary"
-                className="gap-1.5 text-xs font-medium tracking-widest uppercase"
-              >
-                <IconShieldCheck stroke={1.6} className="size-3.5" />
+  return (
+    <SidebarProvider defaultOpen>
+      <AdminSidebar
+        activeSection={activeSection}
+        onSelectSection={setActiveSection}
+        appUser={appUser}
+      />
+
+      <SidebarInset className="min-h-screen bg-background text-foreground">
+        {/* Flat hairline top bar */}
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-background/85 px-4 backdrop-blur-md sm:px-6">
+          <div className="flex min-w-0 items-center gap-3">
+            <SidebarTrigger className="size-8 shrink-0 text-muted-foreground hover:text-foreground" />
+            <Separator orientation="vertical" className="h-5" />
+            <div className="flex min-w-0 items-center gap-2 text-xs">
+              <span className="hidden text-muted-foreground sm:inline">
                 Admin
-              </Badge>
-              {appUser?.email && (
-                <span className="text-xs text-muted-foreground">
-                  {appUser.email}
-                </span>
-              )}
+              </span>
+              <span className="hidden text-muted-foreground/50 sm:inline">
+                /
+              </span>
+              <span className="truncate font-medium tracking-wider text-foreground uppercase">
+                {currentMeta.label}
+              </span>
             </div>
-            <h1 className="font-heading text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
-              SPITTY Dashboard
-            </h1>
-            <p className="max-w-2xl text-sm text-muted-foreground">
-              Manage store performance, analytics, orders, catalog, and
-              customer accounts from one workspace.
-            </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <Button
               type="button"
               variant="outline"
               size="sm"
               onClick={handleRefresh}
               disabled={refreshing}
-              className="text-xs font-medium tracking-widest uppercase"
+              className="h-8 border-border bg-background text-xs font-medium tracking-wider uppercase shadow-none"
             >
               <IconRefresh
                 stroke={1.5}
                 data-icon="inline-start"
                 className={refreshing ? "animate-spin" : ""}
               />
-              Refresh
+              <span className="hidden sm:inline">Refresh</span>
             </Button>
             <Button
               variant="ghost"
               size="sm"
               nativeButton={false}
               render={<Link to="/shop" />}
-              className="text-xs font-medium tracking-widest uppercase"
+              className="h-8 text-xs font-medium tracking-wider uppercase"
             >
-              View store
+              <span className="hidden sm:inline">View store</span>
               <IconArrowUpRight stroke={1.5} data-icon="inline-end" />
             </Button>
           </div>
-        </div>
+        </header>
 
-        <Separator className="my-8" />
-
-        {error && (
-          <div className="mb-6 rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-xs text-destructive">
-            {error}
-          </div>
-        )}
-
-        {/* Section tabs */}
-        <Tabs defaultValue="overview" className="space-y-6">
-          <div className="overflow-x-auto pb-1">
-            <TabsList className="inline-flex h-auto min-w-max gap-1 p-1">
-              {sectionTabs.map((tab) => {
-                const Icon = tab.icon;
-                return (
-                  <TabsTrigger
-                    key={tab.value}
-                    value={tab.value}
-                    className="gap-1.5 px-3 py-2 text-xs font-medium tracking-widest uppercase"
-                  >
-                    <Icon stroke={1.5} className="size-4" />
-                    {tab.label}
-                  </TabsTrigger>
-                );
-              })}
-            </TabsList>
+        {/* Main workspace content */}
+        <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-8 sm:px-6 lg:px-8">
+          <div className="space-y-1">
+            <h1 className="font-heading text-2xl font-medium tracking-tight text-foreground sm:text-3xl">
+              {currentMeta.title}
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              {currentMeta.subtitle}
+            </p>
           </div>
 
-          <TabsContent value="overview" className="space-y-6">
-            <AdminStatCards stats={stats} loading={loading} />
-            <AdminAnalyticsPanel />
-          </TabsContent>
+          {error && (
+            <div className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-xs text-destructive">
+              {error}
+            </div>
+          )}
 
-          <TabsContent value="analytics" className="space-y-6">
-            <AdminAnalyticsPanel detailed />
-          </TabsContent>
+          {activeSection === "overview" && (
+            <div className="space-y-6">
+              <AdminStatCards stats={stats} loading={loading} />
+              <AdminAnalyticsPanel
+                stats={stats}
+                range={range}
+                onRangeChange={setRange}
+              />
+            </div>
+          )}
 
-          <TabsContent value="orders">
+          {activeSection === "analytics" && (
+            <AdminAnalyticsPanel
+              stats={stats}
+              range={range}
+              onRangeChange={setRange}
+              detailed
+            />
+          )}
+
+          {activeSection === "orders" && (
             <AdminSectionPlaceholder
-              title="Order Management"
-              description="Review orders, update fulfillment statuses, and inspect payment records."
+              title="Orders"
+              description="Live order records and fulfillment status controls."
               icon={IconPackage}
               columns={[
                 "Order #",
@@ -202,15 +230,15 @@ const Admin = () => {
                 "Status",
                 "Date",
               ]}
-              emptyTitle="Orders table will appear here"
+              emptyTitle="Orders table ready"
               emptyDescription="Connect admin order listing and status-update endpoints to manage pending, processing, shipped, and delivered orders."
             />
-          </TabsContent>
+          )}
 
-          <TabsContent value="products">
+          {activeSection === "products" && (
             <AdminSectionPlaceholder
-              title="Product Catalog"
-              description="Browse catalog items, manage pricing, featured highlights, and inventory visibility."
+              title="Products"
+              description="Catalog items, pricing, featured picks, and visibility."
               icon={IconShirt}
               columns={[
                 "Product",
@@ -220,37 +248,35 @@ const Admin = () => {
                 "Rating",
                 "Actions",
               ]}
-              emptyTitle="Catalog management table will appear here"
+              emptyTitle="Catalog table ready"
               emptyDescription="Wire product search, create/edit dialogs, and category curation controls into this panel."
             />
-          </TabsContent>
+          )}
 
-          <TabsContent value="customers">
+          {activeSection === "customers" && (
             <AdminSectionPlaceholder
-              title="Customers & Roles"
-              description="View registered accounts, order counts, and access roles across the storefront."
+              title="Customers"
+              description="Registered accounts, order volume, and role permissions."
               icon={IconUsers}
               columns={["Name", "Email", "Role", "Orders", "Joined"]}
-              emptyTitle="Customers directory will appear here"
+              emptyTitle="Customers directory ready"
               emptyDescription="Connect an admin users endpoint to inspect customer profiles and manage admin or user permissions."
             />
-          </TabsContent>
+          )}
 
-          <TabsContent value="settings">
+          {activeSection === "settings" && (
             <AdminSectionPlaceholder
-              title="Store Settings"
-              description="Configure storefront announcements, shipping thresholds, tax rules, and newsletter defaults."
+              title="Settings"
+              description="Storefront banners, shipping thresholds, and cache settings."
               icon={IconSettings}
               columns={["Setting", "Current Value", "Scope", "Status"]}
-              emptyTitle="Store configuration controls will appear here"
+              emptyTitle="Settings panel ready"
               emptyDescription="Add editable settings forms here for shipping fees, announcement banner copy, and cache invalidation actions."
             />
-          </TabsContent>
-        </Tabs>
-      </main>
-
-      <Footer />
-    </div>
+          )}
+        </main>
+      </SidebarInset>
+    </SidebarProvider>
   );
 };
 

@@ -1,11 +1,10 @@
 import {
+  IconArrowUpRight,
   IconCurrencyRupee,
-  IconMail,
   IconPackage,
   IconShirt,
   IconUsers,
 } from "@tabler/icons-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatPrice } from "@/lib/format";
 
@@ -16,31 +15,35 @@ const formatNumber = (value) => {
 };
 
 const AdminStatCards = ({ stats, loading }) => {
-  const cards = [
+  const metrics = [
     {
-      label: "Total Revenue",
+      label: "Revenue",
       value: stats ? formatPrice(stats.totalRevenue) : "—",
-      hint: "Excludes cancelled orders",
+      meta: "Excludes cancelled",
+      tag: "Live",
       icon: IconCurrencyRupee,
     },
     {
       label: "Orders",
       value: stats ? formatNumber(stats.totalOrders) : "—",
-      hint: "All placed orders",
+      meta: "Total placed orders",
+      tag: "Live",
       icon: IconPackage,
     },
     {
       label: "Customers",
       value: stats ? formatNumber(stats.totalUsers) : "—",
-      hint: "Synced user accounts",
+      meta: stats
+        ? `${formatNumber(stats.totalSubscribers)} subscribed`
+        : "Synced accounts",
+      tag: "Live",
       icon: IconUsers,
     },
     {
-      label: "Catalog Pieces",
+      label: "Catalog",
       value: stats ? formatNumber(stats.totalProducts) : "—",
-      hint: stats
-        ? `${formatNumber(stats.totalSubscribers)} newsletter subscribers`
-        : "Active storefront catalog",
+      meta: "Active women-products",
+      tag: "Store",
       icon: IconShirt,
     },
   ];
@@ -48,41 +51,41 @@ const AdminStatCards = ({ stats, loading }) => {
   return (
     <section
       aria-label="Key store metrics"
-      className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
+      className="grid grid-cols-1 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card sm:grid-cols-2 sm:divide-x sm:divide-y-0 xl:grid-cols-4"
     >
-      {cards.map((card) => {
-        const Icon = card.icon;
+      {metrics.map((metric, idx) => {
+        const Icon = metric.icon;
+        const borderTopMobile = idx >= 2 ? "sm:border-t sm:border-border xl:border-t-0" : "";
         return (
-          <Card key={card.label} className="rounded-2xl border-border">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
-                {card.label}
-              </CardTitle>
-              <div className="flex size-8 items-center justify-center rounded-full border border-border bg-secondary/50 text-foreground">
-                <Icon stroke={1.5} className="size-4" />
+          <div
+            key={metric.label}
+            className={`group flex flex-col justify-between gap-5 p-5 transition-colors hover:bg-secondary/35 sm:p-6 ${borderTopMobile}`}
+          >
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2 text-xs font-medium tracking-widest text-muted-foreground uppercase">
+                <Icon stroke={1.5} className="size-4 text-foreground/70" />
+                <span>{metric.label}</span>
               </div>
-            </CardHeader>
-            <CardContent className="space-y-1">
-              {loading ? (
-                <>
-                  <Skeleton className="h-8 w-28" />
-                  <Skeleton className="h-3 w-36" />
-                </>
-              ) : (
-                <>
-                  <p className="font-heading text-2xl font-medium tracking-tight text-foreground tabular-nums sm:text-3xl">
-                    {card.value}
-                  </p>
-                  <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                    {card.label === "Catalog Pieces" && (
-                      <IconMail stroke={1.5} className="size-3.5 shrink-0" />
-                    )}
-                    <span>{card.hint}</span>
-                  </p>
-                </>
-              )}
-            </CardContent>
-          </Card>
+              <span className="inline-flex items-center gap-0.5 rounded-full border border-border bg-background px-2 py-0.5 text-xs font-medium text-muted-foreground">
+                {metric.tag}
+                <IconArrowUpRight stroke={1.5} className="size-3" />
+              </span>
+            </div>
+
+            {loading ? (
+              <div className="space-y-2">
+                <Skeleton className="h-9 w-28" />
+                <Skeleton className="h-3 w-32" />
+              </div>
+            ) : (
+              <div className="space-y-1">
+                <p className="font-heading text-3xl font-medium tracking-tight text-foreground tabular-nums">
+                  {metric.value}
+                </p>
+                <p className="text-xs text-muted-foreground">{metric.meta}</p>
+              </div>
+            )}
+          </div>
         );
       })}
     </section>
