@@ -56,3 +56,12 @@ export const connectRedis = async () => {
 };
 
 export const isRedisReady = () => Boolean(redisClient?.isReady);
+
+export const disconnectRedis = async () => {
+  if (!redisClient || !redisClient.isOpen) return;
+  try {
+    await redisClient.quit();
+  } catch (err) {
+    console.error("Redis disconnect error:", err.message);
+  }
+};
