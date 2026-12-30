@@ -1,66 +1,15 @@
 import { asc, eq } from "drizzle-orm";
 import { db } from "../db/index.js";
-import { cartItems, carts, users, womenProducts } from "../db/schema.js";
+import { cartItems, carts, womenProducts } from "../db/schema.js";
+import { syncClerkUser } from "./user.js";
 
 export const FREE_SHIPPING_THRESHOLD = 2000;
 export const FLAT_SHIPPING_FEE = 99;
 export const MAX_ITEM_QUANTITY = 20;
 
-export const getOrCreateUserByClerk = async ({
-  clerkId,
-  email,
-  fullName,
-  avatarUrl,
-}) => {
-  const existing = await db
-    .select()
-    .from(users)
-    .where(eq(users.clerkId, clerkId))
-    .limit(1);
-
-  if (existing[0]) {
-    return existing[0];
-  }
-
-  const safeEmail = email || `${clerkId}@clerk.local`;
-
-  const [created] = await db
-    .insert(users)
-    .values({
-      clerkId,
-      email: safeEmail,
-      fullName: fullName || null,
-      avatarUrl: avatarUrl || null,
-    })
-    .onConflictDoNothing()
-    .returning();
-
-  if (created) {
-    return created;
-  }
-
-  // Handle race condition or existing email row gracefully
-  const [fallback] = await db
-    .select()
-    .from(users)
-    .where(eq(users.clerkId, clerkId))
-    .limit(1);
-
-  if (fallback) {
-    return fallback;
-  }
-
-  const [byEmail] = await db
-    .select()
-    .from(users)
-    .where(eq(users.email, safeEmail))
-    .limit(1);
-
-  if (byEmail) {
-    return byEmail;
-  }
-
-  throw new Error("Could not resolve user record");
+export const getOrCreateUserByClerk = async (profile) => {
+  const { user } = await syncClerkUser(profile);
+  return user;
 };
 
 export const getOrCreateCart = async (userId) => {

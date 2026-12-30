@@ -1,10 +1,14 @@
 import { useEffect } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import ProtectedRoute from "./components/shared/ProtectedRoute";
 import Home from "./pages/Home";
 import Shop from "./pages/Shop";
 import ProductDetails from "./pages/ProductDetails";
 import Cart from "./pages/Cart";
 import Wishlist from "./pages/Wishlist";
+import Checkout from "./pages/Checkout";
+import Orders from "./pages/Orders";
+import Profile from "./pages/Profile";
 
 const ScrollManager = () => {
   const { pathname, hash, search } = useLocation();
@@ -32,11 +36,58 @@ const App = () => {
     <>
       <ScrollManager />
       <Routes>
+        {/* Public routes */}
         <Route path="/" element={<Home />} />
         <Route path="/shop" element={<Shop />} />
         <Route path="/product/:id" element={<ProductDetails />} />
         <Route path="/cart" element={<Cart />} />
-        <Route path="/wishlist" element={<Wishlist />} />
+
+        {/* Protected routes */}
+        <Route
+          path="/wishlist"
+          element={
+            <ProtectedRoute
+              title="Sign in to view your wishlist"
+              description="Save your favorite garments and access them anytime across devices."
+            >
+              <Wishlist />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/checkout"
+          element={
+            <ProtectedRoute
+              title="Sign in to proceed to checkout"
+              description="Sign in to enter your shipping address and place your order securely."
+            >
+              <Checkout />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/orders"
+          element={
+            <ProtectedRoute
+              title="Sign in to view your orders"
+              description="Review past purchases and track active deliveries in one place."
+            >
+              <Orders />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/profile"
+          element={
+            <ProtectedRoute
+              title="Sign in to access your profile"
+              description="Manage your Savana account, orders, and saved garments."
+            >
+              <Profile />
+            </ProtectedRoute>
+          }
+        />
+
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </>

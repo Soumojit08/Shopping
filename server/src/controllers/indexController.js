@@ -20,6 +20,8 @@ import {
   removeFromWishlist,
   toggleWishlistItem,
 } from "./wishlist/wishlist.controller.js";
+import { getCurrentUser, syncUser } from "./user/user.controller.js";
+import { handleClerkWebhook } from "./webhooks/clerkWebhook.controller.js";
 
 const controllers = {
   GetAllProducts: getAllProducts,
@@ -38,6 +40,9 @@ const controllers = {
   ToggleWishlistItem: toggleWishlistItem,
   RemoveFromWishlist: removeFromWishlist,
   ClearWishlist: clearWishlist,
+  SyncUser: syncUser,
+  GetCurrentUser: getCurrentUser,
+  HandleClerkWebhook: handleClerkWebhook,
 };
 
 export default controllers;

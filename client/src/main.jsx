@@ -5,6 +5,7 @@ import { ClerkProvider } from "@clerk/react";
 import { TooltipProvider } from "./components/ui/tooltip";
 import { CartProvider } from "./context/CartContext";
 import { WishlistProvider } from "./context/WishlistContext";
+import ClerkUserSync from "./components/shared/ClerkUserSync";
 import "./index.css";
 import App from "./App.jsx";
 
@@ -19,6 +20,7 @@ createRoot(document.getElementById("root")).render(
       afterSignOutUrl="/"
     >
       <BrowserRouter>
+        <ClerkUserSync />
         <WishlistProvider>
           <CartProvider>
             <TooltipProvider>

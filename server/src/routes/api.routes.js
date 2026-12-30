@@ -1,7 +1,10 @@
 import express from "express";
 import { checkDbConnection } from "../db/index.js";
 import { isRedisReady } from "../lib/redis.js";
-import { resolveCartUser } from "../middleware/resolveCartUser.js";
+import {
+  requireClerkAuth,
+  resolveCartUser,
+} from "../middleware/resolveCartUser.js";
 import controllers from "../controllers/indexController.js";
 
 const router = express.Router();
@@ -25,24 +28,28 @@ router.get("/health", async (req, res) => {
   }
 });
 
-// products routes
+// public products routes
 router.get("/get-products", controllers.GetAllProducts);
 router.get("/products/:id", controllers.GetProductById);
 
-// filter routes
+// public filter routes
 router.get("/product-filters", controllers.GetProductFilters);
 router.get("/filters/categories", controllers.GetCategories);
 router.get("/filters/brands", controllers.GetBrands);
 router.get("/filters/colours", controllers.GetColours);
 
-// cart routes
+// protected user routes (Clerk JWT required)
+router.post("/users/sync", requireClerkAuth, controllers.SyncUser);
+router.get("/users/me", requireClerkAuth, controllers.GetCurrentUser);
+
+// protected cart routes (Clerk JWT required)
 router.get("/cart", resolveCartUser, controllers.GetCart);
 router.post("/cart/items", resolveCartUser, controllers.AddToCart);
 router.patch("/cart/items/:itemId", resolveCartUser, controllers.UpdateCartItem);
 router.delete("/cart/items/:itemId", resolveCartUser, controllers.RemoveCartItem);
 router.delete("/cart", resolveCartUser, controllers.ClearCart);
 
-// wishlist routes
+// protected wishlist routes (Clerk JWT required)
 router.get("/wishlist", resolveCartUser, controllers.GetWishlist);
 router.post("/wishlist/items", resolveCartUser, controllers.AddToWishlist);
 router.post("/wishlist/toggle", resolveCartUser, controllers.ToggleWishlistItem);

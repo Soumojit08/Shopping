@@ -1,19 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useClerk, useUser } from "@clerk/react";
+import { useAuth, useClerk, useUser } from "@clerk/react";
 import { WishlistContext } from "@/context/wishlist-context";
 import api from "@/lib/axios";
 
 const EMPTY_ITEMS = [];
 
-const buildAuthHeaders = (user) => ({
-  "x-clerk-id": user.id,
-  "x-clerk-email": user.primaryEmailAddress?.emailAddress || "",
-  "x-clerk-name": user.fullName || user.firstName || "",
-  "x-clerk-avatar": user.imageUrl || "",
-});
-
 export const WishlistProvider = ({ children }) => {
   const { isLoaded, isSignedIn, user } = useUser();
+  const { getToken } = useAuth();
   const { openSignIn } = useClerk();
 
   const userId = isSignedIn ? user?.id || "" : "";
@@ -25,10 +19,11 @@ export const WishlistProvider = ({ children }) => {
   });
   const [mutatingId, setMutatingId] = useState(null);
 
-  const authHeaders = useMemo(
-    () => (isSignedIn && user ? buildAuthHeaders(user) : null),
-    [isSignedIn, user],
-  );
+  const getAuthConfig = useCallback(async () => {
+    const token = await getToken();
+    if (!token) return null;
+    return { headers: { Authorization: `Bearer ${token}` } };
+  }, [getToken]);
 
   const applyPayload = useCallback((ownerId, payload) => {
     setState({
@@ -39,13 +34,16 @@ export const WishlistProvider = ({ children }) => {
   }, []);
 
   useEffect(() => {
-    if (!isLoaded || !userId || !authHeaders) return;
+    if (!isLoaded || !userId) return;
 
     let active = true;
 
     const loadWishlist = async () => {
       try {
-        const response = await api.get("/wishlist", { headers: authHeaders });
+        const config = await getAuthConfig();
+        if (!config || !active) return;
+
+        const response = await api.get("/wishlist", config);
         if (!active) return;
         applyPayload(userId, response.data?.data);
       } catch (err) {
@@ -63,31 +61,38 @@ export const WishlistProvider = ({ children }) => {
     return () => {
       active = false;
     };
-  }, [isLoaded, userId, authHeaders, applyPayload]);
+  }, [isLoaded, userId, getAuthConfig, applyPayload]);
 
   const refreshWishlist = useCallback(async () => {
-    if (!userId || !authHeaders) return;
+    if (!userId) return;
     try {
-      const response = await api.get("/wishlist", { headers: authHeaders });
+      const config = await getAuthConfig();
+      if (!config) return;
+      const response = await api.get("/wishlist", config);
       applyPayload(userId, response.data?.data);
     } catch (err) {
       console.error("Failed to refresh wishlist:", err);
     }
-  }, [userId, authHeaders, applyPayload]);
+  }, [userId, getAuthConfig, applyPayload]);
 
   const toggleWishlist = useCallback(
     async (productId) => {
-      if (!isSignedIn || !authHeaders || !userId) {
+      if (!isSignedIn || !userId) {
         openSignIn();
         return { ok: false, requiresAuth: true };
       }
 
       setMutatingId(`wish:${productId}`);
       try {
+        const config = await getAuthConfig();
+        if (!config) {
+          openSignIn();
+          return { ok: false, requiresAuth: true };
+        }
         const response = await api.post(
           "/wishlist/toggle",
           { productId },
-          { headers: authHeaders },
+          config,
         );
         applyPayload(userId, response.data?.data);
         return { ok: true, saved: Boolean(response.data?.saved) };
@@ -98,17 +103,17 @@ export const WishlistProvider = ({ children }) => {
         setMutatingId(null);
       }
     },
-    [isSignedIn, authHeaders, userId, openSignIn, applyPayload],
+    [isSignedIn, userId, openSignIn, getAuthConfig, applyPayload],
   );
 
   const removeFromWishlist = useCallback(
     async (productId) => {
-      if (!authHeaders || !userId) return;
+      if (!userId) return;
       setMutatingId(`wish:${productId}`);
       try {
-        const response = await api.delete(`/wishlist/items/${productId}`, {
-          headers: authHeaders,
-        });
+        const config = await getAuthConfig();
+        if (!config) return;
+        const response = await api.delete(`/wishlist/items/${productId}`, config);
         applyPayload(userId, response.data?.data);
       } catch (err) {
         console.error("Failed to remove wishlist item:", err);
@@ -116,21 +121,23 @@ export const WishlistProvider = ({ children }) => {
         setMutatingId(null);
       }
     },
-    [authHeaders, userId, applyPayload],
+    [userId, getAuthConfig, applyPayload],
   );
 
   const clearWishlist = useCallback(async () => {
-    if (!authHeaders || !userId) return;
+    if (!userId) return;
     setMutatingId("clear");
     try {
-      const response = await api.delete("/wishlist", { headers: authHeaders });
+      const config = await getAuthConfig();
+      if (!config) return;
+      const response = await api.delete("/wishlist", config);
       applyPayload(userId, response.data?.data);
     } catch (err) {
       console.error("Failed to clear wishlist:", err);
     } finally {
       setMutatingId(null);
     }
-  }, [authHeaders, userId, applyPayload]);
+  }, [userId, getAuthConfig, applyPayload]);
 
   const value = useMemo(() => {
     const isCurrentUserData = Boolean(userId) && state.ownerId === userId;

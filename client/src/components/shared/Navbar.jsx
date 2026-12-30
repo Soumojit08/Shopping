@@ -142,8 +142,58 @@ const Navbar = () => {
                     </SignInButton>
                   </Show>
                   <Show when="signed-in">
-                    <div className="flex items-center gap-3 px-2 py-1">
-                      <UserButton showName />
+                    <div className="flex flex-col gap-1">
+                      <SheetClose
+                        nativeButton={false}
+                        render={
+                          <Link
+                            to="/profile"
+                            className={buttonVariants({
+                              variant: "ghost",
+                              size: "lg",
+                              className:
+                                "justify-start text-xs font-medium tracking-widest text-foreground uppercase",
+                            })}
+                          />
+                        }
+                      >
+                        Profile
+                      </SheetClose>
+                      <SheetClose
+                        nativeButton={false}
+                        render={
+                          <Link
+                            to="/orders"
+                            className={buttonVariants({
+                              variant: "ghost",
+                              size: "lg",
+                              className:
+                                "justify-start text-xs font-medium tracking-widest text-foreground uppercase",
+                            })}
+                          />
+                        }
+                      >
+                        Orders
+                      </SheetClose>
+                      <SheetClose
+                        nativeButton={false}
+                        render={
+                          <Link
+                            to="/wishlist"
+                            className={buttonVariants({
+                              variant: "ghost",
+                              size: "lg",
+                              className:
+                                "justify-start text-xs font-medium tracking-widest text-foreground uppercase",
+                            })}
+                          />
+                        }
+                      >
+                        Wishlist
+                      </SheetClose>
+                      <div className="mt-2 flex items-center gap-3 px-2 py-1">
+                        <UserButton showName />
+                      </div>
                     </div>
                   </Show>
                 </div>

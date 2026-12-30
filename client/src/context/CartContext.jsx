@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useClerk, useUser } from "@clerk/react";
+import { useAuth, useClerk, useUser } from "@clerk/react";
 import { CartContext } from "@/context/cart-context";
 import api from "@/lib/axios";
 
@@ -14,15 +14,9 @@ const EMPTY_SUMMARY = {
   currency: "INR",
 };
 
-const buildAuthHeaders = (user) => ({
-  "x-clerk-id": user.id,
-  "x-clerk-email": user.primaryEmailAddress?.emailAddress || "",
-  "x-clerk-name": user.fullName || user.firstName || "",
-  "x-clerk-avatar": user.imageUrl || "",
-});
-
 export const CartProvider = ({ children }) => {
   const { isLoaded, isSignedIn, user } = useUser();
+  const { getToken } = useAuth();
   const { openSignIn } = useClerk();
 
   const userId = isSignedIn ? user?.id || "" : "";
@@ -35,10 +29,11 @@ export const CartProvider = ({ children }) => {
   });
   const [mutatingId, setMutatingId] = useState(null);
 
-  const authHeaders = useMemo(
-    () => (isSignedIn && user ? buildAuthHeaders(user) : null),
-    [isSignedIn, user],
-  );
+  const getAuthConfig = useCallback(async () => {
+    const token = await getToken();
+    if (!token) return null;
+    return { headers: { Authorization: `Bearer ${token}` } };
+  }, [getToken]);
 
   const applyCartPayload = useCallback((ownerId, payload) => {
     setState({
@@ -50,13 +45,16 @@ export const CartProvider = ({ children }) => {
   }, []);
 
   useEffect(() => {
-    if (!isLoaded || !userId || !authHeaders) return;
+    if (!isLoaded || !userId) return;
 
     let active = true;
 
     const loadCart = async () => {
       try {
-        const response = await api.get("/cart", { headers: authHeaders });
+        const config = await getAuthConfig();
+        if (!config || !active) return;
+
+        const response = await api.get("/cart", config);
         if (!active) return;
         applyCartPayload(userId, response.data?.data);
       } catch (err) {
@@ -75,31 +73,38 @@ export const CartProvider = ({ children }) => {
     return () => {
       active = false;
     };
-  }, [isLoaded, userId, authHeaders, applyCartPayload]);
+  }, [isLoaded, userId, getAuthConfig, applyCartPayload]);
 
   const refreshCart = useCallback(async () => {
-    if (!userId || !authHeaders) return;
+    if (!userId) return;
     try {
-      const response = await api.get("/cart", { headers: authHeaders });
+      const config = await getAuthConfig();
+      if (!config) return;
+      const response = await api.get("/cart", config);
       applyCartPayload(userId, response.data?.data);
     } catch (err) {
       console.error("Failed to refresh cart:", err);
     }
-  }, [userId, authHeaders, applyCartPayload]);
+  }, [userId, getAuthConfig, applyCartPayload]);
 
   const addToCart = useCallback(
     async ({ productId, size = "M", quantity = 1 }) => {
-      if (!isSignedIn || !authHeaders || !userId) {
+      if (!isSignedIn || !userId) {
         openSignIn();
         return { ok: false, requiresAuth: true };
       }
 
       setMutatingId(`add:${productId}`);
       try {
+        const config = await getAuthConfig();
+        if (!config) {
+          openSignIn();
+          return { ok: false, requiresAuth: true };
+        }
         const response = await api.post(
           "/cart/items",
           { productId, size, quantity },
-          { headers: authHeaders },
+          config,
         );
         applyCartPayload(userId, response.data?.data);
         return { ok: true };
@@ -113,18 +118,20 @@ export const CartProvider = ({ children }) => {
         setMutatingId(null);
       }
     },
-    [isSignedIn, authHeaders, userId, openSignIn, applyCartPayload],
+    [isSignedIn, userId, openSignIn, getAuthConfig, applyCartPayload],
   );
 
   const updateItemQuantity = useCallback(
     async (itemId, quantity) => {
-      if (!authHeaders || !userId) return;
+      if (!userId) return;
       setMutatingId(`item:${itemId}`);
       try {
+        const config = await getAuthConfig();
+        if (!config) return;
         const response = await api.patch(
           `/cart/items/${itemId}`,
           { quantity },
-          { headers: authHeaders },
+          config,
         );
         applyCartPayload(userId, response.data?.data);
       } catch (err) {
@@ -133,17 +140,17 @@ export const CartProvider = ({ children }) => {
         setMutatingId(null);
       }
     },
-    [authHeaders, userId, applyCartPayload],
+    [userId, getAuthConfig, applyCartPayload],
   );
 
   const removeItem = useCallback(
     async (itemId) => {
-      if (!authHeaders || !userId) return;
+      if (!userId) return;
       setMutatingId(`item:${itemId}`);
       try {
-        const response = await api.delete(`/cart/items/${itemId}`, {
-          headers: authHeaders,
-        });
+        const config = await getAuthConfig();
+        if (!config) return;
+        const response = await api.delete(`/cart/items/${itemId}`, config);
         applyCartPayload(userId, response.data?.data);
       } catch (err) {
         console.error("Failed to remove bag item:", err);
@@ -151,21 +158,23 @@ export const CartProvider = ({ children }) => {
         setMutatingId(null);
       }
     },
-    [authHeaders, userId, applyCartPayload],
+    [userId, getAuthConfig, applyCartPayload],
   );
 
   const clearCart = useCallback(async () => {
-    if (!authHeaders || !userId) return;
+    if (!userId) return;
     setMutatingId("clear");
     try {
-      const response = await api.delete("/cart", { headers: authHeaders });
+      const config = await getAuthConfig();
+      if (!config) return;
+      const response = await api.delete("/cart", config);
       applyCartPayload(userId, response.data?.data);
     } catch (err) {
       console.error("Failed to clear bag:", err);
     } finally {
       setMutatingId(null);
     }
-  }, [authHeaders, userId, applyCartPayload]);
+  }, [userId, getAuthConfig, applyCartPayload]);
 
   const value = useMemo(() => {
     const isCurrentUserData = Boolean(userId) && state.ownerId === userId;

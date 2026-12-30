@@ -80,8 +80,9 @@ const CartSummary = ({ summary }) => {
 
       <div className="mt-6 space-y-2.5">
         <Button
-          type="button"
           size="lg"
+          nativeButton={false}
+          render={<Link to="/checkout" />}
           className="w-full text-xs font-medium tracking-widest uppercase"
         >
           Proceed to checkout
