@@ -36,7 +36,18 @@ import {
 } from "./order/order.controller.js";
 import { subscribeNewsletter } from "./subscriber/subscriber.controller.js";
 import { getCurrentUser, syncUser } from "./user/user.controller.js";
-import { getAdminOverview } from "./admin/admin.controller.js";
+import { getAdminAnalytics, getAdminOverview } from "./admin/admin.controller.js";
+import {
+  getAdminOrderById,
+  getAdminOrders,
+  updateAdminOrderStatus,
+} from "./admin/adminOrders.controller.js";
+import {
+  createAdminProduct,
+  deleteAdminProduct,
+  getAdminProducts,
+  updateAdminProduct,
+} from "./admin/adminProducts.controller.js";
 import { handleClerkWebhook } from "./webhooks/clerkWebhook.controller.js";
 
 const controllers = {
@@ -70,6 +81,14 @@ const controllers = {
   SyncUser: syncUser,
   GetCurrentUser: getCurrentUser,
   GetAdminOverview: getAdminOverview,
+  GetAdminAnalytics: getAdminAnalytics,
+  GetAdminOrders: getAdminOrders,
+  GetAdminOrderById: getAdminOrderById,
+  UpdateAdminOrderStatus: updateAdminOrderStatus,
+  GetAdminProducts: getAdminProducts,
+  CreateAdminProduct: createAdminProduct,
+  UpdateAdminProduct: updateAdminProduct,
+  DeleteAdminProduct: deleteAdminProduct,
   HandleClerkWebhook: handleClerkWebhook,
 };
 

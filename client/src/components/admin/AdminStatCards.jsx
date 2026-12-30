@@ -19,7 +19,9 @@ const AdminStatCards = ({ stats, loading }) => {
     {
       label: "Revenue",
       value: stats ? formatPrice(stats.totalRevenue) : "—",
-      meta: "Excludes cancelled",
+      meta: stats
+        ? `Avg order ${formatPrice(Math.round(stats.avgOrderValue || 0))}`
+        : "Excludes cancelled",
       tag: "Live",
       icon: IconCurrencyRupee,
     },

@@ -85,5 +85,57 @@ router.get(
   requireAdmin,
   controllers.GetAdminOverview,
 );
+router.get(
+  "/admin/analytics",
+  requireClerkAuth,
+  requireAdmin,
+  controllers.GetAdminAnalytics,
+);
+
+// admin orders API
+router.get(
+  "/admin/orders",
+  requireClerkAuth,
+  requireAdmin,
+  controllers.GetAdminOrders,
+);
+router.get(
+  "/admin/orders/:id",
+  requireClerkAuth,
+  requireAdmin,
+  controllers.GetAdminOrderById,
+);
+router.patch(
+  "/admin/orders/:id/status",
+  requireClerkAuth,
+  requireAdmin,
+  controllers.UpdateAdminOrderStatus,
+);
+
+// admin products API
+router.get(
+  "/admin/products",
+  requireClerkAuth,
+  requireAdmin,
+  controllers.GetAdminProducts,
+);
+router.post(
+  "/admin/products",
+  requireClerkAuth,
+  requireAdmin,
+  controllers.CreateAdminProduct,
+);
+router.patch(
+  "/admin/products/:id",
+  requireClerkAuth,
+  requireAdmin,
+  controllers.UpdateAdminProduct,
+);
+router.delete(
+  "/admin/products/:id",
+  requireClerkAuth,
+  requireAdmin,
+  controllers.DeleteAdminProduct,
+);
 
 export default router;

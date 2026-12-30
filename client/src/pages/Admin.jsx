@@ -3,15 +3,15 @@ import { Link } from "react-router-dom";
 import { useAuth } from "@clerk/react";
 import {
   IconArrowUpRight,
-  IconPackage,
   IconRefresh,
   IconSettings,
-  IconShirt,
   IconUsers,
 } from "@tabler/icons-react";
 import AdminSidebar from "@/components/admin/AdminSidebar";
 import AdminStatCards from "@/components/admin/AdminStatCards";
 import AdminAnalyticsPanel from "@/components/admin/AdminAnalyticsPanel";
+import AdminOrdersPanel from "@/components/admin/AdminOrdersPanel";
+import AdminProductsPanel from "@/components/admin/AdminProductsPanel";
 import AdminSectionPlaceholder from "@/components/admin/AdminSectionPlaceholder";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -32,20 +32,19 @@ const sectionMeta = {
   analytics: {
     label: "Analytics",
     title: "Store Analytics",
-    subtitle:
-      "Trend visualization, fulfillment pipeline, and conversion structure.",
+    subtitle: "Live daily revenue trends, pipeline stages, and customer funnel.",
   },
   orders: {
     label: "Orders",
     title: "Order Management",
     subtitle:
-      "Review orders, update fulfillment statuses, and inspect payment records.",
+      "Review orders, update fulfillment and payment statuses, and inspect items.",
   },
   products: {
     label: "Products",
     title: "Product Catalog",
     subtitle:
-      "Browse catalog items, manage pricing, featured highlights, and visibility.",
+      "Create, edit, search, and remove garments in the live SPITTY catalog.",
   },
   customers: {
     label: "Customers",
@@ -66,36 +65,40 @@ const Admin = () => {
   const { appUser, refreshUser } = useUserProfile();
   const [activeSection, setActiveSection] = useState("overview");
   const [range, setRange] = useState("7d");
-  const [stats, setStats] = useState(null);
+  const [analytics, setAnalytics] = useState(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
 
-  const fetchOverviewData = useCallback(async () => {
-    const token = await getToken();
-    if (!token) {
-      return { error: "Unable to verify your session token.", stats: null };
-    }
+  const fetchAnalyticsData = useCallback(
+    async (selectedRange) => {
+      const token = await getToken();
+      if (!token) {
+        return { error: "Unable to verify your session token.", data: null };
+      }
 
-    const response = await api.get("/admin/overview", {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    return { error: "", stats: response.data?.data?.stats || null };
-  }, [getToken]);
+      const response = await api.get("/admin/analytics", {
+        params: { range: selectedRange },
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      return { error: "", data: response.data?.data || null };
+    },
+    [getToken],
+  );
 
   useEffect(() => {
     let active = true;
 
     const load = async () => {
       try {
-        const result = await fetchOverviewData();
+        const result = await fetchAnalyticsData(range);
         if (!active) return;
-        setStats(result.stats);
+        setAnalytics(result.data);
         setError(result.error);
       } catch (err) {
         if (!active) return;
-        console.error("Failed to load admin overview:", err);
-        setError("Could not load live store metrics right now.");
+        console.error("Failed to load admin analytics:", err);
+        setError("Could not load live store analytics right now.");
       } finally {
         if (active) setLoading(false);
       }
@@ -105,23 +108,43 @@ const Admin = () => {
     return () => {
       active = false;
     };
-  }, [fetchOverviewData]);
+  }, [fetchAnalyticsData, range]);
+
+  const handleRangeChange = (nextRange) => {
+    setLoading(true);
+    setRange(nextRange);
+  };
 
   const handleRefresh = async () => {
     setRefreshing(true);
     try {
-      const [, result] = await Promise.all([refreshUser(), fetchOverviewData()]);
-      setStats(result.stats);
+      const [, result] = await Promise.all([
+        refreshUser(),
+        fetchAnalyticsData(range),
+      ]);
+      setAnalytics(result.data);
       setError(result.error);
     } catch (err) {
-      console.error("Failed to refresh admin overview:", err);
-      setError("Could not load live store metrics right now.");
+      console.error("Failed to refresh admin analytics:", err);
+      setError("Could not load live store analytics right now.");
     } finally {
       setRefreshing(false);
     }
   };
 
+  const refreshAnalyticsSilently = useCallback(async () => {
+    try {
+      const result = await fetchAnalyticsData(range);
+      if (result.data) {
+        setAnalytics(result.data);
+      }
+    } catch (err) {
+      console.error("Failed to silently refresh analytics:", err);
+    }
+  }, [fetchAnalyticsData, range]);
+
   const currentMeta = sectionMeta[activeSection] || sectionMeta.overview;
+  const stats = analytics?.stats || null;
 
   return (
     <SidebarProvider defaultOpen>
@@ -200,57 +223,31 @@ const Admin = () => {
             <div className="space-y-6">
               <AdminStatCards stats={stats} loading={loading} />
               <AdminAnalyticsPanel
-                stats={stats}
+                analytics={analytics}
+                loading={loading}
                 range={range}
-                onRangeChange={setRange}
+                onRangeChange={handleRangeChange}
+                onOpenOrders={() => setActiveSection("orders")}
               />
             </div>
           )}
 
           {activeSection === "analytics" && (
             <AdminAnalyticsPanel
-              stats={stats}
+              analytics={analytics}
+              loading={loading}
               range={range}
-              onRangeChange={setRange}
+              onRangeChange={handleRangeChange}
               detailed
             />
           )}
 
           {activeSection === "orders" && (
-            <AdminSectionPlaceholder
-              title="Orders"
-              description="Live order records and fulfillment status controls."
-              icon={IconPackage}
-              columns={[
-                "Order #",
-                "Customer",
-                "Items",
-                "Total",
-                "Payment",
-                "Status",
-                "Date",
-              ]}
-              emptyTitle="Orders table ready"
-              emptyDescription="Connect admin order listing and status-update endpoints to manage pending, processing, shipped, and delivered orders."
-            />
+            <AdminOrdersPanel onOrdersChange={refreshAnalyticsSilently} />
           )}
 
           {activeSection === "products" && (
-            <AdminSectionPlaceholder
-              title="Products"
-              description="Catalog items, pricing, featured picks, and visibility."
-              icon={IconShirt}
-              columns={[
-                "Product",
-                "Category",
-                "Brand",
-                "Price",
-                "Rating",
-                "Actions",
-              ]}
-              emptyTitle="Catalog table ready"
-              emptyDescription="Wire product search, create/edit dialogs, and category curation controls into this panel."
-            />
+            <AdminProductsPanel onProductsChange={refreshAnalyticsSilently} />
           )}
 
           {activeSection === "customers" && (
