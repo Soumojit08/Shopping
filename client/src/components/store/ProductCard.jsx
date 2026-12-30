@@ -9,32 +9,12 @@ import {
 import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-
-const formatPrice = (price) => {
-  const num = Number(price);
-  if (!Number.isFinite(num)) return "";
-  return `₹${num.toLocaleString("en-IN")}`;
-};
-
-const formatRating = (avgRating) => {
-  const num = Number(avgRating);
-  if (!Number.isFinite(num) || num <= 0) return null;
-  return num.toFixed(1);
-};
-
-const formatCount = (count) => {
-  const num = Number(count);
-  if (!Number.isFinite(num) || num <= 0) return null;
-  if (num >= 1000) {
-    return `${(num / 1000).toFixed(1)}k`;
-  }
-  return num.toLocaleString("en-IN");
-};
-
-const normalizeImageUrl = (url) => {
-  if (!url || typeof url !== "string") return "";
-  return url.replace(/^http:\/\//i, "https://");
-};
+import {
+  formatCount,
+  formatPrice,
+  formatRating,
+  normalizeImageUrl,
+} from "@/lib/format";
 
 const ProductCard = ({ product }) => {
   const [imageError, setImageError] = useState(false);
@@ -42,7 +22,7 @@ const ProductCard = ({ product }) => {
 
   const imageUrl = normalizeImageUrl(product?.img);
   const rating = formatRating(product?.avgRating);
-  const reviewCount = formatCount(product?.ratingCount);
+  const reviewCount = formatCount(product?.ratingCount, true);
   const priceLabel = formatPrice(product?.price);
   const detailPath = `/product/${product?.pId}`;
 
