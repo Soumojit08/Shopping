@@ -6,6 +6,13 @@ import {
   getCategories,
   getColours,
 } from "./get/getFilterFacets.controller.js";
+import {
+  addToCart,
+  clearCart,
+  getCart,
+  removeCartItem,
+  updateCartItem,
+} from "./cart/cart.controller.js";
 
 const controllers = {
   GetAllProducts: getAllProducts,
@@ -14,6 +21,11 @@ const controllers = {
   GetCategories: getCategories,
   GetBrands: getBrands,
   GetColours: getColours,
+  GetCart: getCart,
+  AddToCart: addToCart,
+  UpdateCartItem: updateCartItem,
+  RemoveCartItem: removeCartItem,
+  ClearCart: clearCart,
 };
 
 export default controllers;

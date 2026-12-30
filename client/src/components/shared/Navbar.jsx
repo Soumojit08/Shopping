@@ -18,6 +18,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { Separator } from "@/components/ui/separator";
+import { useCart } from "@/context/cart-context";
 
 const navLinks = [
   { label: "New In", to: "/shop?filter=new-in" },
@@ -27,16 +28,16 @@ const navLinks = [
 
 const Navbar = () => {
   const { pathname } = useLocation();
+  const { itemCount } = useCart();
   const [showAnnouncement, setShowAnnouncement] = useState(true);
   const isHome = pathname === "/";
-  const bagCount = 0;
 
   return (
     <header className="sticky top-0 z-40 w-full">
       {isHome && showAnnouncement && (
         <div className="relative flex items-center justify-center bg-primary px-10 py-2 text-center text-xs font-medium tracking-wider text-primary-foreground uppercase">
           <p className="leading-snug">
-            Complimentary express shipping over $200 · AW 26
+            Complimentary express shipping over ₹2,000 · AW 26
           </p>
           <Button
             variant="ghost"
@@ -82,7 +83,7 @@ const Navbar = () => {
             <SheetContent side="left" className="w-full max-w-xs">
               <SheetHeader className="pb-4">
                 <SheetTitle className="font-heading text-sm font-semibold tracking-widest uppercase">
-                  SPITTY
+                  SAVANA
                 </SheetTitle>
               </SheetHeader>
               <Separator />
@@ -150,7 +151,7 @@ const Navbar = () => {
             to="/"
             className="absolute left-1/2 -translate-x-1/2 font-heading text-sm font-semibold tracking-widest text-foreground uppercase transition-opacity duration-200 hover:opacity-75 sm:text-base"
           >
-            SPITTY
+            SAVANA
           </Link>
 
           {/* Right: Actions */}
@@ -184,14 +185,14 @@ const Navbar = () => {
                 <Button
                   variant="ghost"
                   size="icon-sm"
-                  aria-label={`Shopping bag with ${bagCount} items`}
+                  aria-label={`Shopping bag with ${itemCount} items`}
                   nativeButton={false}
-                  render={<Link to="/shop" />}
+                  render={<Link to="/cart" />}
                   className="relative transition-colors duration-200"
                 >
                   <IconShoppingBag stroke={1.4} />
                   <Badge className="pointer-events-none absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-xs leading-none tabular-nums">
-                    {bagCount}
+                    {itemCount}
                   </Badge>
                 </Button>
               </div>

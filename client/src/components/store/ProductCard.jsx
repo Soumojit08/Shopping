@@ -1,14 +1,17 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   IconArrowUpRight,
+  IconCheck,
   IconHeart,
+  IconLoader2,
   IconPlus,
   IconStarFilled,
 } from "@tabler/icons-react";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useCart } from "@/context/cart-context";
 import {
   formatCount,
   formatPrice,
@@ -17,14 +20,34 @@ import {
 } from "@/lib/format";
 
 const ProductCard = ({ product }) => {
+  const { addToCart, mutatingId } = useCart();
   const [imageError, setImageError] = useState(false);
   const [wishlisted, setWishlisted] = useState(false);
+  const [justAdded, setJustAdded] = useState(false);
+
+  useEffect(() => {
+    if (!justAdded) return;
+    const timer = setTimeout(() => setJustAdded(false), 1600);
+    return () => clearTimeout(timer);
+  }, [justAdded]);
 
   const imageUrl = normalizeImageUrl(product?.img);
   const rating = formatRating(product?.avgRating);
   const reviewCount = formatCount(product?.ratingCount, true);
   const priceLabel = formatPrice(product?.price);
   const detailPath = `/product/${product?.pId}`;
+  const isAdding = mutatingId === `add:${product?.pId}`;
+
+  const handleQuickAdd = async () => {
+    const result = await addToCart({
+      productId: product?.pId,
+      size: "M",
+      quantity: 1,
+    });
+    if (result?.ok) {
+      setJustAdded(true);
+    }
+  };
 
   return (
     <article className="group flex flex-col">
@@ -84,12 +107,26 @@ const ProductCard = ({ product }) => {
           <Button
             type="button"
             size="sm"
-            variant="secondary"
+            variant={justAdded ? "default" : "secondary"}
+            disabled={isAdding}
+            onClick={handleQuickAdd}
             className="pointer-events-auto rounded-full border border-border bg-background/90 text-xs font-medium tracking-wider text-foreground uppercase backdrop-blur-sm transition-all duration-300 hover:bg-primary hover:text-primary-foreground sm:translate-y-1 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100"
           >
-            <IconPlus stroke={1.6} data-icon="inline-start" />
-            <span className="hidden sm:inline">Quick add</span>
-            <span className="sm:hidden">Add</span>
+            {isAdding ? (
+              <IconLoader2
+                stroke={1.6}
+                data-icon="inline-start"
+                className="animate-spin"
+              />
+            ) : justAdded ? (
+              <IconCheck stroke={1.8} data-icon="inline-start" />
+            ) : (
+              <IconPlus stroke={1.6} data-icon="inline-start" />
+            )}
+            <span className="hidden sm:inline">
+              {justAdded ? "Added" : "Quick add"}
+            </span>
+            <span className="sm:hidden">{justAdded ? "Added" : "Add"}</span>
           </Button>
         </div>
       </AspectRatio>

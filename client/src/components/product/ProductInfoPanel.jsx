@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import {
   IconCheck,
   IconHeart,
+  IconLoader2,
   IconMinus,
   IconPlus,
   IconRotate,
@@ -15,6 +16,7 @@ import ProductInfoAccordion from "@/components/product/ProductInfoAccordion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { useCart } from "@/context/cart-context";
 import { formatCount, formatPrice, formatRating } from "@/lib/format";
 
 const SIZES = ["XS", "S", "M", "L", "XL"];
@@ -26,20 +28,37 @@ const assurances = [
 ];
 
 const ProductInfoPanel = ({ product }) => {
+  const { addToCart, mutatingId } = useCart();
   const [selectedSize, setSelectedSize] = useState("M");
   const [quantity, setQuantity] = useState(1);
   const [wishlisted, setWishlisted] = useState(false);
   const [addedToBag, setAddedToBag] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
 
   useEffect(() => {
     if (!addedToBag) return;
-    const timer = setTimeout(() => setAddedToBag(false), 2000);
+    const timer = setTimeout(() => setAddedToBag(false), 2200);
     return () => clearTimeout(timer);
   }, [addedToBag]);
 
+  const isAdding = mutatingId === `add:${product?.pId}`;
   const priceLabel = formatPrice(product?.price);
   const rating = formatRating(product?.avgRating);
   const reviewCount = formatCount(product?.ratingCount);
+
+  const handleAddToBag = async () => {
+    setErrorMessage("");
+    const result = await addToCart({
+      productId: product.pId,
+      size: selectedSize,
+      quantity,
+    });
+    if (result?.ok) {
+      setAddedToBag(true);
+    } else if (result?.message) {
+      setErrorMessage(result.message);
+    }
+  };
 
   return (
     <div className="lg:sticky lg:top-24 lg:col-span-5 lg:self-start">
@@ -151,7 +170,7 @@ const ProductInfoPanel = ({ product }) => {
             variant="ghost"
             size="icon-sm"
             aria-label="Increase quantity"
-            onClick={() => setQuantity((prev) => prev + 1)}
+            onClick={() => setQuantity((prev) => Math.min(20, prev + 1))}
           >
             <IconPlus stroke={1.6} />
           </Button>
@@ -161,10 +180,20 @@ const ProductInfoPanel = ({ product }) => {
           <Button
             type="button"
             size="lg"
-            onClick={() => setAddedToBag(true)}
+            disabled={isAdding}
+            onClick={handleAddToBag}
             className="flex-1 text-xs font-medium tracking-widest uppercase transition-colors duration-300"
           >
-            {addedToBag ? (
+            {isAdding ? (
+              <>
+                <IconLoader2
+                  stroke={1.6}
+                  data-icon="inline-start"
+                  className="animate-spin"
+                />
+                Adding
+              </>
+            ) : addedToBag ? (
               <>
                 <IconCheck stroke={1.8} data-icon="inline-start" />
                 Added to bag
@@ -191,6 +220,24 @@ const ProductInfoPanel = ({ product }) => {
           </Button>
         </div>
       </div>
+
+      {errorMessage && (
+        <p className="mt-3 text-xs text-destructive">{errorMessage}</p>
+      )}
+
+      {addedToBag && (
+        <div className="mt-3 flex items-center justify-between rounded-2xl border border-border bg-secondary/45 px-4 py-2.5 text-xs">
+          <span className="text-foreground">
+            Saved size {selectedSize} to your bag.
+          </span>
+          <Link
+            to="/cart"
+            className="font-medium tracking-widest text-foreground uppercase underline underline-offset-4"
+          >
+            View bag
+          </Link>
+        </div>
+      )}
 
       {/* Brand assurances */}
       <div className="mt-8 space-y-3 rounded-2xl border border-border bg-secondary/35 p-4 text-xs text-muted-foreground">

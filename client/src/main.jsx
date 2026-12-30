@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import { ClerkProvider } from "@clerk/react";
 import { TooltipProvider } from "./components/ui/tooltip";
+import { CartProvider } from "./context/CartContext";
 import "./index.css";
 import App from "./App.jsx";
 
@@ -17,9 +18,11 @@ createRoot(document.getElementById("root")).render(
       afterSignOutUrl="/"
     >
       <BrowserRouter>
-        <TooltipProvider>
-          <App />
-        </TooltipProvider>
+        <CartProvider>
+          <TooltipProvider>
+            <App />
+          </TooltipProvider>
+        </CartProvider>
       </BrowserRouter>
     </ClerkProvider>
   </StrictMode>,
