@@ -60,4 +60,15 @@ router.delete(
 );
 router.delete("/wishlist", resolveCartUser, controllers.ClearWishlist);
 
+// protected address routes (Clerk JWT required)
+router.get("/addresses", resolveCartUser, controllers.GetAddresses);
+router.post("/addresses", resolveCartUser, controllers.CreateAddress);
+router.patch("/addresses/:id", resolveCartUser, controllers.UpdateAddress);
+router.delete("/addresses/:id", resolveCartUser, controllers.DeleteAddress);
+
+// protected order routes (Clerk JWT required)
+router.get("/orders", resolveCartUser, controllers.GetOrders);
+router.get("/orders/:id", resolveCartUser, controllers.GetOrderById);
+router.post("/orders", resolveCartUser, controllers.CreateOrder);
+
 export default router;

@@ -20,6 +20,17 @@ import {
   removeFromWishlist,
   toggleWishlistItem,
 } from "./wishlist/wishlist.controller.js";
+import {
+  createAddress,
+  deleteAddress,
+  getAddresses,
+  updateAddress,
+} from "./address/address.controller.js";
+import {
+  createOrder,
+  getOrderById,
+  getOrders,
+} from "./order/order.controller.js";
 import { getCurrentUser, syncUser } from "./user/user.controller.js";
 import { handleClerkWebhook } from "./webhooks/clerkWebhook.controller.js";
 
@@ -40,6 +51,13 @@ const controllers = {
   ToggleWishlistItem: toggleWishlistItem,
   RemoveFromWishlist: removeFromWishlist,
   ClearWishlist: clearWishlist,
+  GetAddresses: getAddresses,
+  CreateAddress: createAddress,
+  UpdateAddress: updateAddress,
+  DeleteAddress: deleteAddress,
+  CreateOrder: createOrder,
+  GetOrders: getOrders,
+  GetOrderById: getOrderById,
   SyncUser: syncUser,
   GetCurrentUser: getCurrentUser,
   HandleClerkWebhook: handleClerkWebhook,

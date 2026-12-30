@@ -51,6 +51,8 @@ export const handleClerkWebhook = async (req, res) => {
     });
   }
 
+  console.log(`Clerk webhook verified: ${event.type}`);
+
   try {
     const eventType = event.type;
 
