@@ -42,4 +42,15 @@ router.patch("/cart/items/:itemId", resolveCartUser, controllers.UpdateCartItem)
 router.delete("/cart/items/:itemId", resolveCartUser, controllers.RemoveCartItem);
 router.delete("/cart", resolveCartUser, controllers.ClearCart);
 
+// wishlist routes
+router.get("/wishlist", resolveCartUser, controllers.GetWishlist);
+router.post("/wishlist/items", resolveCartUser, controllers.AddToWishlist);
+router.post("/wishlist/toggle", resolveCartUser, controllers.ToggleWishlistItem);
+router.delete(
+  "/wishlist/items/:productId",
+  resolveCartUser,
+  controllers.RemoveFromWishlist,
+);
+router.delete("/wishlist", resolveCartUser, controllers.ClearWishlist);
+
 export default router;

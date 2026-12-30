@@ -4,6 +4,7 @@ import {
   IconArrowUpRight,
   IconCheck,
   IconHeart,
+  IconHeartFilled,
   IconLoader2,
   IconPlus,
   IconStarFilled,
@@ -13,6 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCart } from "@/context/cart-context";
+import { useWishlist } from "@/context/wishlist-context";
 import {
   formatCount,
   formatPrice,
@@ -22,9 +24,13 @@ import {
 
 const ProductCard = ({ product }) => {
   const { addToCart, mutatingId } = useCart();
+  const {
+    isWishlisted,
+    toggleWishlist,
+    mutatingId: wishlistMutatingId,
+  } = useWishlist();
   const [imageLoaded, setImageLoaded] = useState(false);
   const [imageError, setImageError] = useState(false);
-  const [wishlisted, setWishlisted] = useState(false);
   const [justAdded, setJustAdded] = useState(false);
 
   useEffect(() => {
@@ -32,6 +38,9 @@ const ProductCard = ({ product }) => {
     const timer = setTimeout(() => setJustAdded(false), 1600);
     return () => clearTimeout(timer);
   }, [justAdded]);
+
+  const wishlisted = isWishlisted(product?.pId);
+  const isTogglingWishlist = wishlistMutatingId === `wish:${product?.pId}`;
 
   const imageUrl = normalizeImageUrl(product?.img);
   const rating = formatRating(product?.avgRating);
@@ -104,14 +113,18 @@ const ProductCard = ({ product }) => {
             type="button"
             variant="secondary"
             size="icon-sm"
+            disabled={isTogglingWishlist}
             aria-label={wishlisted ? "Remove from wishlist" : "Save to wishlist"}
-            onClick={() => setWishlisted((prev) => !prev)}
+            onClick={() => toggleWishlist(product?.pId)}
             className="pointer-events-auto rounded-full bg-background/85 text-foreground backdrop-blur-sm transition-colors duration-200 hover:bg-background"
           >
-            <IconHeart
-              stroke={1.5}
-              className={wishlisted ? "fill-foreground text-foreground" : ""}
-            />
+            {isTogglingWishlist ? (
+              <IconLoader2 stroke={1.6} className="animate-spin" />
+            ) : wishlisted ? (
+              <IconHeartFilled className="text-foreground" />
+            ) : (
+              <IconHeart stroke={1.5} />
+            )}
           </Button>
         </div>
 

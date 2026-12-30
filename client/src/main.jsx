@@ -4,6 +4,7 @@ import { BrowserRouter } from "react-router-dom";
 import { ClerkProvider } from "@clerk/react";
 import { TooltipProvider } from "./components/ui/tooltip";
 import { CartProvider } from "./context/CartContext";
+import { WishlistProvider } from "./context/WishlistContext";
 import "./index.css";
 import App from "./App.jsx";
 
@@ -18,11 +19,13 @@ createRoot(document.getElementById("root")).render(
       afterSignOutUrl="/"
     >
       <BrowserRouter>
-        <CartProvider>
-          <TooltipProvider>
-            <App />
-          </TooltipProvider>
-        </CartProvider>
+        <WishlistProvider>
+          <CartProvider>
+            <TooltipProvider>
+              <App />
+            </TooltipProvider>
+          </CartProvider>
+        </WishlistProvider>
       </BrowserRouter>
     </ClerkProvider>
   </StrictMode>,

@@ -13,6 +13,13 @@ import {
   removeCartItem,
   updateCartItem,
 } from "./cart/cart.controller.js";
+import {
+  addToWishlist,
+  clearWishlist,
+  getWishlist,
+  removeFromWishlist,
+  toggleWishlistItem,
+} from "./wishlist/wishlist.controller.js";
 
 const controllers = {
   GetAllProducts: getAllProducts,
@@ -26,6 +33,11 @@ const controllers = {
   UpdateCartItem: updateCartItem,
   RemoveCartItem: removeCartItem,
   ClearCart: clearCart,
+  GetWishlist: getWishlist,
+  AddToWishlist: addToWishlist,
+  ToggleWishlistItem: toggleWishlistItem,
+  RemoveFromWishlist: removeFromWishlist,
+  ClearWishlist: clearWishlist,
 };
 
 export default controllers;

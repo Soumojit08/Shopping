@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Show, SignInButton, UserButton, useUser } from "@clerk/react";
 import {
+  IconHeart,
   IconMenu2,
   IconSearch,
   IconShoppingBag,
@@ -20,6 +21,7 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCart } from "@/context/cart-context";
+import { useWishlist } from "@/context/wishlist-context";
 
 const navLinks = [
   { label: "New In", to: "/shop?filter=new-in" },
@@ -31,6 +33,7 @@ const Navbar = () => {
   const { pathname } = useLocation();
   const { isLoaded } = useUser();
   const { itemCount, loading: cartLoading } = useCart();
+  const { itemCount: wishlistCount, loading: wishlistLoading } = useWishlist();
   const [showAnnouncement, setShowAnnouncement] = useState(true);
   const isHome = pathname === "/";
 
@@ -189,8 +192,30 @@ const Navbar = () => {
                 </Show>
 
                 <Show when="signed-in">
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1.5 sm:gap-2">
                     <UserButton />
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={`Wishlist with ${wishlistCount} items`}
+                      nativeButton={false}
+                      render={<Link to="/wishlist" />}
+                      className="relative transition-colors duration-200"
+                    >
+                      <IconHeart stroke={1.4} />
+                      {wishlistLoading ? (
+                        <Skeleton className="pointer-events-none absolute -top-1 -right-1 size-4 rounded-full" />
+                      ) : (
+                        wishlistCount > 0 && (
+                          <Badge
+                            variant="secondary"
+                            className="pointer-events-none absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full border border-border px-1 text-xs leading-none tabular-nums"
+                          >
+                            {wishlistCount}
+                          </Badge>
+                        )
+                      )}
+                    </Button>
                     <Button
                       variant="ghost"
                       size="icon-sm"

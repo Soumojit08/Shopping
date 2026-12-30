@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import {
   IconCheck,
   IconHeart,
+  IconHeartFilled,
   IconLoader2,
   IconMinus,
   IconPlus,
@@ -17,6 +18,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { useCart } from "@/context/cart-context";
+import { useWishlist } from "@/context/wishlist-context";
 import { formatCount, formatPrice, formatRating } from "@/lib/format";
 
 const SIZES = ["XS", "S", "M", "L", "XL"];
@@ -29,19 +31,33 @@ const assurances = [
 
 const ProductInfoPanel = ({ product }) => {
   const { addToCart, mutatingId } = useCart();
+  const {
+    isWishlisted,
+    toggleWishlist,
+    mutatingId: wishlistMutatingId,
+  } = useWishlist();
   const [selectedSize, setSelectedSize] = useState("M");
   const [quantity, setQuantity] = useState(1);
-  const [wishlisted, setWishlisted] = useState(false);
   const [addedToBag, setAddedToBag] = useState(false);
+  const [wishlistNotice, setWishlistNotice] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
 
   useEffect(() => {
     if (!addedToBag) return;
-    const timer = setTimeout(() => setAddedToBag(false), 2200);
+    const timer = setTimeout(() => setAddedToBag(false), 2500);
     return () => clearTimeout(timer);
   }, [addedToBag]);
 
-  const isAdding = mutatingId === `add:${product?.pId}`;
+  useEffect(() => {
+    if (!wishlistNotice) return;
+    const timer = setTimeout(() => setWishlistNotice(""), 2500);
+    return () => clearTimeout(timer);
+  }, [wishlistNotice]);
+
+  const productId = product?.pId;
+  const wishlisted = isWishlisted(productId);
+  const isTogglingWishlist = wishlistMutatingId === `wish:${productId}`;
+  const isAdding = mutatingId === `add:${productId}`;
   const priceLabel = formatPrice(product?.price);
   const rating = formatRating(product?.avgRating);
   const reviewCount = formatCount(product?.ratingCount);
@@ -49,7 +65,7 @@ const ProductInfoPanel = ({ product }) => {
   const handleAddToBag = async () => {
     setErrorMessage("");
     const result = await addToCart({
-      productId: product.pId,
+      productId,
       size: selectedSize,
       quantity,
     });
@@ -57,6 +73,16 @@ const ProductInfoPanel = ({ product }) => {
       setAddedToBag(true);
     } else if (result?.message) {
       setErrorMessage(result.message);
+    }
+  };
+
+  const handleToggleWishlist = async () => {
+    setErrorMessage("");
+    const result = await toggleWishlist(productId);
+    if (result?.ok) {
+      setWishlistNotice(result.saved ? "saved" : "removed");
+    } else if (!result?.requiresAuth) {
+      setErrorMessage("Could not update wishlist right now.");
     }
   };
 
@@ -208,15 +234,20 @@ const ProductInfoPanel = ({ product }) => {
 
           <Button
             type="button"
-            variant="outline"
+            variant={wishlisted ? "secondary" : "outline"}
             size="icon-lg"
+            disabled={isTogglingWishlist}
+            aria-pressed={wishlisted}
             aria-label={wishlisted ? "Remove from wishlist" : "Save to wishlist"}
-            onClick={() => setWishlisted((prev) => !prev)}
+            onClick={handleToggleWishlist}
           >
-            <IconHeart
-              stroke={1.5}
-              className={wishlisted ? "fill-foreground text-foreground" : ""}
-            />
+            {isTogglingWishlist ? (
+              <IconLoader2 stroke={1.6} className="animate-spin" />
+            ) : wishlisted ? (
+              <IconHeartFilled className="text-foreground" />
+            ) : (
+              <IconHeart stroke={1.5} />
+            )}
           </Button>
         </div>
       </div>
@@ -235,6 +266,22 @@ const ProductInfoPanel = ({ product }) => {
             className="font-medium tracking-widest text-foreground uppercase underline underline-offset-4"
           >
             View bag
+          </Link>
+        </div>
+      )}
+
+      {wishlistNotice && (
+        <div className="mt-3 flex items-center justify-between rounded-2xl border border-border bg-secondary/45 px-4 py-2.5 text-xs">
+          <span className="text-foreground">
+            {wishlistNotice === "saved"
+              ? "Saved to your wishlist."
+              : "Removed from your wishlist."}
+          </span>
+          <Link
+            to="/wishlist"
+            className="font-medium tracking-widest text-foreground uppercase underline underline-offset-4"
+          >
+            View wishlist
           </Link>
         </div>
       )}
