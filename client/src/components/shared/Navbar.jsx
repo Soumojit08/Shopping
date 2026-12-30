@@ -4,9 +4,11 @@ import { Show, SignInButton, UserButton, useUser } from "@clerk/react";
 import {
   IconHeart,
   IconMenu2,
+  IconMoon,
   IconPackage,
   IconSearch,
   IconShoppingBag,
+  IconSun,
   IconUser,
   IconX,
 } from "@tabler/icons-react";
@@ -23,6 +25,7 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCart } from "@/context/cart-context";
+import { useTheme } from "@/context/theme-context";
 import { useWishlist } from "@/context/wishlist-context";
 
 const navLinks = [
@@ -34,6 +37,7 @@ const navLinks = [
 const Navbar = () => {
   const { pathname } = useLocation();
   const { isLoaded } = useUser();
+  const { isDark, toggleTheme } = useTheme();
   const { itemCount, loading: cartLoading } = useCart();
   const { itemCount: wishlistCount, loading: wishlistLoading } = useWishlist();
   const [showAnnouncement, setShowAnnouncement] = useState(true);
@@ -90,7 +94,7 @@ const Navbar = () => {
             <SheetContent side="left" className="w-full max-w-xs">
               <SheetHeader className="pb-4">
                 <SheetTitle className="font-heading text-sm font-semibold tracking-widest uppercase">
-                  SAVANA
+                  SPITTY
                 </SheetTitle>
               </SheetHeader>
               <Separator />
@@ -208,11 +212,24 @@ const Navbar = () => {
             to="/"
             className="absolute left-1/2 -translate-x-1/2 font-heading text-sm font-semibold tracking-widest text-foreground uppercase transition-opacity duration-200 hover:opacity-75 sm:text-base"
           >
-            SAVANA
+            SPITTY
           </Link>
 
           {/* Right: Actions */}
           <div className="flex items-center gap-1 sm:gap-2">
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label={
+                isDark ? "Switch to light mode" : "Switch to dark mode"
+              }
+              onClick={toggleTheme}
+              className="transition-colors duration-200"
+            >
+              {isDark ? <IconSun stroke={1.4} /> : <IconMoon stroke={1.4} />}
+            </Button>
+
             <Button
               variant="ghost"
               size="icon-sm"

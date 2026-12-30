@@ -43,7 +43,7 @@ const CartItemRow = ({ item, busy, onUpdateQuantity, onRemove }) => {
           ) : (
             <div className="flex h-full w-full items-center justify-center bg-secondary p-2 text-center">
               <span className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
-                {item.brand || "SAVANA"}
+                {item.brand || "SPITTY"}
               </span>
             </div>
           )}
@@ -54,7 +54,7 @@ const CartItemRow = ({ item, busy, onUpdateQuantity, onRemove }) => {
         <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-start sm:gap-4">
           <div className="min-w-0 space-y-1">
             <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
-              {item.brand || "SAVANA"}
+              {item.brand || "SPITTY"}
             </p>
             <Link
               to={detailPath}

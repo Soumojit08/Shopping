@@ -97,7 +97,7 @@ const ProductInfoPanel = ({ product }) => {
           }
           className="text-xs font-medium tracking-widest text-muted-foreground uppercase transition-colors hover:text-foreground"
         >
-          {product.brand || "SAVANA"}
+          {product.brand || "SPITTY"}
         </Link>
         {product.products && (
           <Badge

@@ -74,7 +74,7 @@ const ProductCard = ({ product }) => {
               )}
               <img
                 src={imageUrl}
-                alt={product?.name || "Savana garment"}
+                alt={product?.name || "Spitty garment"}
                 loading="lazy"
                 onLoad={() => setImageLoaded(true)}
                 onError={() => {
@@ -89,7 +89,7 @@ const ProductCard = ({ product }) => {
           ) : (
             <div className="flex h-full w-full items-center justify-center bg-secondary p-4 text-center">
               <span className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
-                {product?.brand || "SAVANA"}
+                {product?.brand || "SPITTY"}
               </span>
             </div>
           )}
@@ -160,7 +160,7 @@ const ProductCard = ({ product }) => {
       <div className="mt-3 flex flex-1 flex-col gap-1 px-0.5 sm:mt-4">
         <div className="flex items-baseline justify-between gap-2">
           <p className="truncate text-xs font-medium tracking-widest text-muted-foreground uppercase">
-            {product?.brand || "SAVANA"}
+            {product?.brand || "SPITTY"}
           </p>
           {priceLabel && (
             <span className="shrink-0 text-sm font-medium tabular-nums text-foreground">

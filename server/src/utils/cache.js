@@ -1,6 +1,6 @@
 import { isRedisReady, redisClient } from "../lib/redis.js";
 
-const CACHE_PREFIX = "savana:v1";
+const CACHE_PREFIX = "spitty:v1";
 
 const normalizeValue = (value) => {
   if (Array.isArray(value)) {

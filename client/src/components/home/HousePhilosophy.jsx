@@ -24,7 +24,7 @@ const HousePhilosophy = () => {
 
         <div className="lg:col-span-6 lg:pt-8">
           <p className="max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">
-            Every Savana garment begins at the mill. We partner directly with
+            Every Spitty garment begins at the mill. We partner directly with
             family-run weavers across Italy and Portugal to source heavyweight
             cottons, brushed alpaca, and double-faced wool built to soften with
             years of wear.

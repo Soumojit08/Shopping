@@ -24,7 +24,7 @@ const footerGroups = [
   {
     title: "The House",
     links: [
-      { label: "About Savana", to: "/#house" },
+      { label: "About Spitty", to: "/#house" },
       { label: "Private List", to: "/#newsletter" },
       { label: "Top Rated", to: "/shop?minRating=4.5" },
     ],
@@ -42,7 +42,7 @@ const Footer = () => {
               to="/"
               className="font-heading text-base font-semibold tracking-widest text-foreground uppercase transition-opacity duration-200 hover:opacity-75"
             >
-              SAVANA
+              SPITTY
             </Link>
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">
               Contemporary ready-to-wear grounded in quiet silhouettes, natural
@@ -80,7 +80,7 @@ const Footer = () => {
         <Separator className="my-10 sm:my-12" />
 
         <div className="flex flex-col items-center justify-between gap-4 text-center text-xs tracking-wider text-muted-foreground uppercase sm:flex-row sm:text-left">
-          <span>&copy; {new Date().getFullYear()} SAVANA. All rights reserved.</span>
+          <span>&copy; {new Date().getFullYear()} SPITTY. All rights reserved.</span>
           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
             <span>INR ₹</span>
             <Link

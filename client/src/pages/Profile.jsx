@@ -17,7 +17,7 @@ const Profile = () => {
   const { itemCount: cartCount } = useCart();
   const { itemCount: wishlistCount } = useWishlist();
 
-  const fullName = user?.fullName || user?.firstName || "Savana Member";
+  const fullName = user?.fullName || user?.firstName || "Spitty Member";
   const email = user?.primaryEmailAddress?.emailAddress || "";
   const initials = fullName
     .split(" ")

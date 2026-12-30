@@ -23,7 +23,7 @@ const createOrderSchema = z.object({
 const generateOrderNumber = () => {
   const year = new Date().getFullYear();
   const suffix = crypto.randomBytes(3).toString("hex").toUpperCase();
-  return `SVN-${year}-${suffix}`;
+  return `SPT-${year}-${suffix}`;
 };
 
 export const createOrder = async (req, res) => {
@@ -79,7 +79,7 @@ export const createOrder = async (req, res) => {
         subtotal += lineTotal;
         return {
           productId: row.productId,
-          productName: row.productName || "Savana garment",
+          productName: row.productName || "Spitty garment",
           productBrand: row.productBrand || null,
           productImg: row.productImg || null,
           size: row.size,

@@ -80,7 +80,7 @@ const ProductDetails = () => {
         ) : error || !product ? (
           <div className="mx-auto flex max-w-2xl flex-col items-center justify-center px-4 py-24 text-center sm:px-8">
             <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
-              Savana Archive
+              Spitty Archive
             </p>
             <h1 className="mt-3 font-heading text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
               {error || "Product not found"}

@@ -9,7 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 const ProtectedRoute = ({
   children,
   title = "Sign in required",
-  description = "Sign in to your Savana account to continue.",
+  description = "Sign in to your Spitty account to continue.",
 }) => {
   const { isLoaded, isSignedIn } = useAuth();
 

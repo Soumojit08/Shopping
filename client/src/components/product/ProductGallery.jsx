@@ -27,7 +27,7 @@ const ProductGallery = ({ product }) => {
             )}
             <img
               src={imageUrl}
-              alt={product?.name || "Savana garment"}
+              alt={product?.name || "Spitty garment"}
               onLoad={() => setImageLoaded(true)}
               onError={() => {
                 setImageError(true);
@@ -41,7 +41,7 @@ const ProductGallery = ({ product }) => {
         ) : (
           <div className="flex h-full w-full items-center justify-center bg-secondary p-8 text-center">
             <span className="font-heading text-lg font-medium tracking-widest text-muted-foreground uppercase">
-              {product?.brand || "SAVANA"}
+              {product?.brand || "SPITTY"}
             </span>
           </div>
         )}

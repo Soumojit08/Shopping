@@ -213,7 +213,7 @@ const AddressFormDialog = ({
             {initialAddress ? "Edit address" : "Add shipping address"}
           </DialogTitle>
           <DialogDescription>
-            Enter where you would like your Savana order delivered.
+            Enter where you would like your Spitty order delivered.
           </DialogDescription>
         </DialogHeader>
 
