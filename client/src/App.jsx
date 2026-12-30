@@ -10,6 +10,7 @@ import Checkout from "./pages/Checkout";
 import Orders from "./pages/Orders";
 import Profile from "./pages/Profile";
 import Policy from "./pages/Policy";
+import Admin from "./pages/Admin";
 
 const ScrollManager = () => {
   const { pathname, hash, search } = useLocation();
@@ -84,9 +85,21 @@ const App = () => {
           element={
             <ProtectedRoute
               title="Sign in to access your profile"
-              description="Manage your Savana account, orders, and saved garments."
+              description="Manage your Spitty account, orders, and saved garments."
             >
               <Profile />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute
+              requireAdmin
+              title="Sign in to access admin"
+              description="Sign in with an administrator account to view the Spitty dashboard."
+            >
+              <Admin />
             </ProtectedRoute>
           }
         />

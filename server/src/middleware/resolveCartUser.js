@@ -80,3 +80,38 @@ export const resolveCartUser = async (req, res, next) => {
     });
   }
 };
+
+export const requireAdmin = async (req, res, next) => {
+  try {
+    const auth = getAuth(req);
+    if (!auth?.userId) {
+      return res.status(401).json({
+        success: false,
+        message: "Authentication required",
+      });
+    }
+
+    let user = await getUserByClerkId(auth.userId);
+    if (!user) {
+      const synced = await fetchAndSyncClerkUser(auth.userId);
+      user = synced.user;
+    }
+
+    if (user?.role !== "admin") {
+      return res.status(403).json({
+        success: false,
+        message: "Admin access required",
+      });
+    }
+
+    req.clerkUserId = auth.userId;
+    req.appUser = user;
+    return next();
+  } catch (error) {
+    console.error("Failed to verify admin role:", error.message);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to verify admin access",
+    });
+  }
+};

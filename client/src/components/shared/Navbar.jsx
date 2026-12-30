@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { Show, SignInButton, UserButton, useUser } from "@clerk/react";
 import {
   IconHeart,
+  IconLayoutDashboard,
   IconMenu2,
   IconMoon,
   IconPackage,
@@ -26,6 +27,7 @@ import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCart } from "@/context/cart-context";
 import { useTheme } from "@/context/theme-context";
+import { useUserProfile } from "@/context/user-context";
 import { useWishlist } from "@/context/wishlist-context";
 
 const navLinks = [
@@ -36,12 +38,14 @@ const navLinks = [
 
 const Navbar = () => {
   const { pathname } = useLocation();
-  const { isLoaded } = useUser();
+  const { isLoaded, isSignedIn } = useUser();
   const { isDark, toggleTheme } = useTheme();
+  const { isAdmin } = useUserProfile();
   const { itemCount, loading: cartLoading } = useCart();
   const { itemCount: wishlistCount, loading: wishlistLoading } = useWishlist();
   const [showAnnouncement, setShowAnnouncement] = useState(true);
   const isHome = pathname === "/";
+  const showAdminLink = Boolean(isSignedIn && isAdmin);
 
   return (
     <header className="sticky top-0 z-40 w-full">
@@ -75,6 +79,14 @@ const Navbar = () => {
                 {item.label}
               </Link>
             ))}
+            {showAdminLink && (
+              <Link
+                to="/admin"
+                className="relative py-1 text-xs font-medium tracking-widest text-foreground uppercase transition-colors duration-300 ease-out after:absolute after:right-0 after:bottom-0 after:left-0 after:h-px after:origin-left after:scale-x-0 after:bg-foreground after:transition-transform after:duration-300 after:ease-out hover:text-foreground hover:after:scale-x-100"
+              >
+                Admin
+              </Link>
+            )}
           </nav>
 
           {/* Left: Mobile menu trigger */}
@@ -197,6 +209,24 @@ const Navbar = () => {
                       >
                         Wishlist
                       </SheetClose>
+                      {showAdminLink && (
+                        <SheetClose
+                          nativeButton={false}
+                          render={
+                            <Link
+                              to="/admin"
+                              className={buttonVariants({
+                                variant: "ghost",
+                                size: "lg",
+                                className:
+                                  "justify-start text-xs font-medium tracking-widest text-foreground uppercase",
+                              })}
+                            />
+                          }
+                        >
+                          Admin
+                        </SheetClose>
+                      )}
                       <div className="mt-2 flex items-center gap-3 px-2 py-1">
                         <UserButton showName />
                       </div>
@@ -279,6 +309,18 @@ const Navbar = () => {
                           labelIcon={<IconHeart stroke={1.5} className="size-4" />}
                           href="/wishlist"
                         />
+                        {showAdminLink && (
+                          <UserButton.Link
+                            label="Admin"
+                            labelIcon={
+                              <IconLayoutDashboard
+                                stroke={1.5}
+                                className="size-4"
+                              />
+                            }
+                            href="/admin"
+                          />
+                        )}
                       </UserButton.MenuItems>
                     </UserButton>
                     <Button

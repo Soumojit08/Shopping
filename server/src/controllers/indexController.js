@@ -36,6 +36,7 @@ import {
 } from "./order/order.controller.js";
 import { subscribeNewsletter } from "./subscriber/subscriber.controller.js";
 import { getCurrentUser, syncUser } from "./user/user.controller.js";
+import { getAdminOverview } from "./admin/admin.controller.js";
 import { handleClerkWebhook } from "./webhooks/clerkWebhook.controller.js";
 
 const controllers = {
@@ -68,6 +69,7 @@ const controllers = {
   SubscribeNewsletter: subscribeNewsletter,
   SyncUser: syncUser,
   GetCurrentUser: getCurrentUser,
+  GetAdminOverview: getAdminOverview,
   HandleClerkWebhook: handleClerkWebhook,
 };
 

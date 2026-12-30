@@ -4,9 +4,9 @@ import { BrowserRouter } from "react-router-dom";
 import { ClerkProvider } from "@clerk/react";
 import { TooltipProvider } from "./components/ui/tooltip";
 import { ThemeProvider } from "./context/ThemeContext";
+import { UserProvider } from "./context/UserContext";
 import { CartProvider } from "./context/CartContext";
 import { WishlistProvider } from "./context/WishlistContext";
-import ClerkUserSync from "./components/shared/ClerkUserSync";
 import "./index.css";
 import App from "./App.jsx";
 
@@ -22,14 +22,15 @@ createRoot(document.getElementById("root")).render(
         afterSignOutUrl="/"
       >
         <BrowserRouter>
-          <ClerkUserSync />
-          <WishlistProvider>
-            <CartProvider>
-              <TooltipProvider>
-                <App />
-              </TooltipProvider>
-            </CartProvider>
-          </WishlistProvider>
+          <UserProvider>
+            <WishlistProvider>
+              <CartProvider>
+                <TooltipProvider>
+                  <App />
+                </TooltipProvider>
+              </CartProvider>
+            </WishlistProvider>
+          </UserProvider>
         </BrowserRouter>
       </ClerkProvider>
     </ThemeProvider>

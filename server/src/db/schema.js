@@ -47,6 +47,8 @@ export const womenProducts = pgTable("women-products", {
 
 // ---------- Enums ----------
 
+export const userRoleEnum = pgEnum("user_role", ["user", "admin"]);
+
 export const orderStatusEnum = pgEnum("order_status", [
   "pending",
   "confirmed",
@@ -73,6 +75,7 @@ export const users = pgTable("users", {
   fullName: text("full_name"),
   phone: text("phone"),
   avatarUrl: text("avatar_url"),
+  role: userRoleEnum("role").default("user").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true })
     .defaultNow()
     .notNull(),

@@ -2,6 +2,7 @@ import express from "express";
 import { checkDbConnection } from "../db/index.js";
 import { isRedisReady } from "../lib/redis.js";
 import {
+  requireAdmin,
   requireClerkAuth,
   resolveCartUser,
 } from "../middleware/resolveCartUser.js";
@@ -76,5 +77,13 @@ router.get("/orders", resolveCartUser, controllers.GetOrders);
 router.get("/orders/:id", resolveCartUser, controllers.GetOrderById);
 router.post("/orders", resolveCartUser, controllers.CreateOrder);
 router.patch("/orders/:id/cancel", resolveCartUser, controllers.CancelOrder);
+
+// protected admin routes (Clerk JWT + admin role required)
+router.get(
+  "/admin/overview",
+  requireClerkAuth,
+  requireAdmin,
+  controllers.GetAdminOverview,
+);
 
 export default router;
